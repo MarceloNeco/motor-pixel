@@ -29,7 +29,14 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
   O dono aprovou até 160 créditos.
 - Método: o quadro do desenho em código (`kids/docs/dj/referencia-tela-dj.png`) é o primeiro e o último quadro do vídeo,
   para os bichinhos serem os mesmos e o vídeo emendar em laço.
-- Limite deste ambiente: o envio direto ao Higgsfield (upload.higgsfield.ai) e o download dos resultados (cloudfront)
+- 08/Dez: vídeo final pronto e conferido (quadros iguais ao desenho). Gasto total: 153,5 créditos. Arquivo:
+  `https://d8j0ntlcm91z4.cloudfront.net/user_3L1Ug8NMU54eMPQl8s5FKYhWnao/hf_20261208_154228_80795d5c-6c34-46db-86f4-03000bf3f4b7.mp4`
+  (job `80795d5c-6c34-46db-86f4-03000bf3f4b7`; 1920×1080, 24 qps, 8 s, HEVC, 2,5 MB).
+- Falta (próxima conversa, já no ambiente "PIXEL Image Engine (Higgsfield)"): baixar; converter para H.264
+  (HEVC não toca no tablet Fire), sem som, cortando ~3% das bordas (os cantos escuros vêm da moldura do print):
+  `ffmpeg -i in.mp4 -an -vf "crop=iw*0.97:ih*0.97,scale=1920:1080,format=yuv420p" -c:v libx264 -crf 23 -movflags +faststart radio-dj.mp4`;
+  pôr em `kids/clipes/radio-dj.mp4`, ligar em `CLIPES_VIDEO.telinha` e seguir os passos do começo do `kids/clipe.js`.
+- Limite do ambiente antigo ("Built-in"): o envio direto ao Higgsfield (upload.higgsfield.ai) e o download dos resultados (cloudfront)
   são bloqueados pela rede. A imagem entra pelo endereço público do GitHub (`media_import_url`); o vídeo pronto precisa
   ser baixado pelo dono no higgsfield.ai e enviado no chat.
 
