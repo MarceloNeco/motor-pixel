@@ -13,12 +13,25 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 
 | # | O quê | Para quem | Custo | Observação |
 |---|---|---|---|---|
-| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | médio (em código) ou grande (Higgsfield) | Higgsfield só com estimativa de créditos e ok do dono |
+| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | ~155 créditos Higgsfield (aprovado até 160 em 08/Dez) | Em andamento: ver "Vídeo dos DJs" abaixo |
 | 2 | Um Three.js só para o Mão na Massa e o H-rraaa | kids | médio | No H-rraaa, só com a aprovação do dono |
 | 3 | Vetorial e 3D nos exercícios | rise-one | médio | Visual de referência no `RiseONE.zip` (Drive, pasta "pesquisa") |
 | 4 | Personagens 3D (Vruuum! 2.0, personagens que viajam entre os jogos) | kids, pendências 62 e 74 | grande | |
 | 5 | Módulo `cena2d` (PixiJS) | todos | grande | Planejado, não feito |
 | 6 | Módulo `rive` (rostos vivos) | todos | grande | Planejado, não feito |
+
+## Vídeo dos DJs do Bolinho FM (em andamento, 08/Dez/2026)
+
+- A tela dos DJs em código (capivara DJ e coelhinha, `kids/clipe.js`, `BolinhoClipe.telinha`) já está no ar desde 20/Nov e
+  continua valendo sem internet. Falta só o vídeo de IA, que entra em `kids/clipes/radio-dj.mp4` e em `CLIPES_VIDEO.telinha`
+  (passo a passo no começo do `clipe.js`). É coisa de um app só, então o arquivo fica no `kids`, não aqui.
+- Estimativas (08/Dez): imagem 0,75 crédito cada; vídeo Seedance 2.5 de 8 s: rascunho 480p 24 créditos, final 1080p 128.
+  O dono aprovou até 160 créditos.
+- Método: o quadro do desenho em código (`kids/docs/dj/referencia-tela-dj.png`) é o primeiro e o último quadro do vídeo,
+  para os bichinhos serem os mesmos e o vídeo emendar em laço.
+- Limite deste ambiente: o envio direto ao Higgsfield (upload.higgsfield.ai) e o download dos resultados (cloudfront)
+  são bloqueados pela rede. A imagem entra pelo endereço público do GitHub (`media_import_url`); o vídeo pronto precisa
+  ser baixado pelo dono no higgsfield.ai e enviado no chat.
 
 ## Para o EaglePlanONE (quando a porta MCP existir)
 
@@ -31,6 +44,6 @@ A porta ainda não existe nesta conta (08/Dez/2026; o EaglePlanONE está em cons
 
 - Repositórios ligados ao projeto: motor-pixel, kids, rise-one, rootify-one. O motor-audio dá para anexar quando precisar.
 - Ponte (Google Drive, "0-Orchestration" → `01-PONTE-GERAL`): leitura pelo conector do Google Drive.
-- Higgsfield: ainda não ligado a esta conta.
+- Higgsfield: ligado (conector completo, conta Ultra), desde 08/Dez/2026.
 - Ferramentas das skills: node, python3 com numpy e pillow, ffmpeg e Chromium funcionam; scipy e yt-dlp se instalam com
   `pip install scipy yt-dlp` quando a skill de motion precisar.
