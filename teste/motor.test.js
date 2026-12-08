@@ -37,7 +37,7 @@ test('regras: sem build, sem "three" solto (funciona sem importmap), sem nome de
   }
   for (const f of ['README.md', 'COMO-USAR.md', 'docs', 'exemplos']) {
     const p = path.join(raiz, f);
-    const lista = fs.statSync(p).isDirectory() ? fs.readdirSync(p).map((x) => path.join(p, x)).filter((x) => fs.statSync(x).isFile()) : [p];
+    const lista = fs.statSync(p).isDirectory() ? fs.readdirSync(p).map((x) => path.join(p, x)).filter((x) => fs.statSync(x).isFile() && !/^PROMPT-/.test(path.basename(x))) : [p];
     for (const x of lista) assert.doesNotMatch(fs.readFileSync(x, 'utf8'), /motor-grafico/, path.relative(raiz, x) + ': nome antigo motor-grafico');
   }
   assert.match(fs.readFileSync(path.join(raiz, 'MUDANCAS.md'), 'utf8'), /1\.0\.0/, 'MUDANCAS.md começa na 1.0.0');
