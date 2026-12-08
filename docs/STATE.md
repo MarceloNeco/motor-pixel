@@ -13,14 +13,14 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 
 | # | O quê | Para quem | Custo | Observação |
 |---|---|---|---|---|
-| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | ~155 créditos Higgsfield (aprovado até 160 em 08/Dez) | Em andamento: ver "Vídeo dos DJs" abaixo |
+| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | 153,5 créditos Higgsfield (aprovado até 160 em 08/Dez) | ✅ Feito em 08/Dez: ver "Vídeo dos DJs" abaixo |
 | 2 | Um Three.js só para o Mão na Massa e o H-rraaa | kids | médio | No H-rraaa, só com a aprovação do dono |
 | 3 | Vetorial e 3D nos exercícios | rise-one | médio | Visual de referência no `RiseONE.zip` (Drive, pasta "pesquisa") |
 | 4 | Personagens 3D (Vruuum! 2.0, personagens que viajam entre os jogos) | kids, pendências 62 e 74 | grande | |
 | 5 | Módulo `cena2d` (PixiJS) | todos | grande | Planejado, não feito |
 | 6 | Módulo `rive` (rostos vivos) | todos | grande | Planejado, não feito |
 
-## Vídeo dos DJs do Bolinho FM (em andamento, 08/Dez/2026)
+## Vídeo dos DJs do Bolinho FM (feito, 08/Dez/2026)
 
 - A tela dos DJs em código (capivara DJ e coelhinha, `kids/clipe.js`, `BolinhoClipe.telinha`) já está no ar desde 20/Nov e
   continua valendo sem internet. Falta só o vídeo de IA, que entra em `kids/clipes/radio-dj.mp4` e em `CLIPES_VIDEO.telinha`
@@ -32,13 +32,14 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 - 08/Dez: vídeo final pronto e conferido (quadros iguais ao desenho). Gasto total: 153,5 créditos. Arquivo:
   `https://d8j0ntlcm91z4.cloudfront.net/user_3L1Ug8NMU54eMPQl8s5FKYhWnao/hf_20261208_154228_80795d5c-6c34-46db-86f4-03000bf3f4b7.mp4`
   (job `80795d5c-6c34-46db-86f4-03000bf3f4b7`; 1920×1080, 24 qps, 8 s, HEVC, 2,5 MB).
-- Falta (próxima conversa, já no ambiente "PIXEL Image Engine (Higgsfield)"): baixar; converter para H.264
-  (HEVC não toca no tablet Fire), sem som, cortando ~3% das bordas (os cantos escuros vêm da moldura do print):
-  `ffmpeg -i in.mp4 -an -vf "crop=iw*0.97:ih*0.97,scale=1920:1080,format=yuv420p" -c:v libx264 -crf 23 -movflags +faststart radio-dj.mp4`;
-  pôr em `kids/clipes/radio-dj.mp4`, ligar em `CLIPES_VIDEO.telinha` e seguir os passos do começo do `kids/clipe.js`.
-- Limite do ambiente antigo ("Built-in"): o envio direto ao Higgsfield (upload.higgsfield.ai) e o download dos resultados (cloudfront)
-  são bloqueados pela rede. A imagem entra pelo endereço público do GitHub (`media_import_url`); o vídeo pronto precisa
-  ser baixado pelo dono no higgsfield.ai e enviado no chat.
+- ✅ 08/Dez (ambiente "PIXEL Image Engine (Higgsfield)"): baixado direto do Higgsfield, convertido para H.264 sem som
+  (1920×1080, 8 s, 1,7 MB, bordas cortadas 3%) e ligado no kids: `clipes/radio-dj.mp4` em `CLIPES_VIDEO.telinha`
+  (estante 113, pendência 72 do kids). Com internet o vídeo toca em laço por cima do desenho e só mexe com música;
+  sem internet, ou se o vídeo não abrir, fica o desenho em código. Teste novo em `kids/teste/clipe.test.js`.
+- O telão grande (📺 Clipe) continua só com o desenho (troca de cena a cada música); pôr o vídeo lá também é uma decisão
+  do dono, se ele quiser.
+- No ambiente "Built-in" o Higgsfield fica bloqueado pela rede: para baixar resultados novos, usar o ambiente
+  "PIXEL Image Engine (Higgsfield)".
 
 ## Para o EaglePlanONE (quando a porta MCP existir)
 
