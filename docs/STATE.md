@@ -13,14 +13,14 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 
 | # | O quê | Para quem | Custo | Observação |
 |---|---|---|---|---|
-| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | 153,5 créditos Higgsfield (aprovado até 160 em 08/Dez) | ✅ Feito em 08/Dez: ver "Vídeo dos DJs" abaixo |
+| 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | 153,5 créditos Higgsfield (aprovado até 160 em 08/Dez) | ❌ Reprovado pelo dono em 08/Dez; protótipo 3D parado em teste: ver "Vídeo dos DJs" abaixo |
 | 2 | Um Three.js só para o Mão na Massa e o H-rraaa | kids | médio | No H-rraaa, só com a aprovação do dono |
 | 3 | Vetorial e 3D nos exercícios | rise-one | médio | Visual de referência no `RiseONE.zip` (Drive, pasta "pesquisa") |
 | 4 | Personagens 3D (Vruuum! 2.0, personagens que viajam entre os jogos) | kids, pendências 62 e 74 | grande | |
 | 5 | Módulo `cena2d` (PixiJS) | todos | grande | Planejado, não feito |
 | 6 | Módulo `rive` (rostos vivos) | todos | grande | Planejado, não feito |
 
-## Vídeo dos DJs do Bolinho FM (feito, 08/Dez/2026)
+## Vídeo dos DJs do Bolinho FM (reprovado; protótipo 3D em teste, 08/Dez/2026)
 
 - A tela dos DJs em código (capivara DJ e coelhinha, `kids/clipe.js`, `BolinhoClipe.telinha`) já está no ar desde 20/Nov e
   continua valendo sem internet. Falta só o vídeo de IA, que entra em `kids/clipes/radio-dj.mp4` e em `CLIPES_VIDEO.telinha`
@@ -40,6 +40,13 @@ Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
   do dono, se ele quiser.
 - No ambiente "Built-in" o Higgsfield fica bloqueado pela rede: para baixar resultados novos, usar o ambiente
   "PIXEL Image Engine (Higgsfield)".
+
+- ❌ 08/Dez à tarde: o dono reprovou o vídeo (quase igual ao desenho, cara de vetor e não de 3D; no telão cortava o cenário e
+  tomava o lugar das várias cenas). Tirado do kids (PR 241, estante 115): voltam os desenhos. Lição: usar o desenho como
+  primeiro e último quadro prende o vídeo ao visual chapado e o movimento sai pequeno (só 5 a 10% dos pixels mudam).
+- 08/Dez: o dono pediu protótipo PARADO antes de qualquer vídeo. Feitas 4 imagens em visual de animação 3D (piscina,
+  discoteca, luau, estúdio de rádio), modelo de imagem padrão do Higgsfield, 0,75 crédito cada = 3 créditos. Arquivos na pasta
+  do projeto `dj-bolinho-fm/prototipo-3d/`. Próximo: o dono escolhe o visual; só então pensar em vídeo (com estimativa e ok).
 
 ## Para o EaglePlanONE (quando a porta MCP existir)
 
