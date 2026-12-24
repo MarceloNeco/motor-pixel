@@ -1,22 +1,26 @@
 # Onde paramos — Motor Pixel
 
-Atualizado em 08/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de base 3).
+Atualizado em 24/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de base 3).
 
 ## Estado agora
 
 - Motor **1.0.0** no ar em https://solverone.com.br/motor-pixel/1.0/ (publicado em 19/Nov/2026), sem mudança desde então.
 - Módulos: `nucleo`, `efeitos`, `offline`, `vetor`, `zoom`, `cena3d`, `camera3d`, `realce3d`, `personagens3d`, `holograma`.
-- Testes: `node --test teste/*.test.js` (6 testes, todos passando em 08/Dez/2026).
+- Testes: `node --test teste/*.test.js` (6 testes, todos passando em 24/Dez/2026).
 - Desde 08/Dez/2026 o motor é mantido pela **conta nova**, no projeto "PIXEL Image Engine". Regras no `AGENTS.md`.
+- **Duas contas (24/Dez/2026):** a conta marceloneco constrói; a Brazino explora (ideias, pesquisa, protótipos em ramo separado).
+  A sincronia fica no repositório `MarceloNeco/frentes`: linha "Pixel" do `INDICE.md` e `passagens/pixel.md`.
+- Quem usa: H-rraaa, Aqua, Mão na Massa e Vruuum! 2.0, no `kids`. Os quatro importam só o Three.js de `1.0/libs/`; nenhum usa os
+  módulos do motor ainda.
 
 ## Próximos passos (ordem proposta ao dono em 08/Dez/2026)
 
 | # | O quê | Para quem | Custo | Observação |
 |---|---|---|---|---|
 | 1 | Vídeo dos bichinhos DJ da rádio Bolinho FM | kids, pendência 72 | 153,5 créditos Higgsfield (aprovado até 160 em 08/Dez) | ✅ 3 vídeos 3D no ar em 08/Dez (kids PR 245): ver "Vídeo dos DJs" abaixo |
-| 2 | Um Three.js só para o Mão na Massa e o H-rraaa | kids | médio | No H-rraaa, só com a aprovação do dono |
+| 2 | Um Three.js só para o Mão na Massa e o H-rraaa | kids | médio | ✅ Feito em 09/Dez, também no Aqua (kids, pendência 83) |
 | 3 | Vetorial e 3D nos exercícios | rise-one | médio | Visual de referência no `RiseONE.zip` (Drive, pasta "pesquisa") |
-| 4 | Personagens 3D (Vruuum! 2.0, personagens que viajam entre os jogos) | kids, pendências 62 e 74 | grande | |
+| 4 | Personagens 3D (Vruuum! 2.0, personagens que viajam entre os jogos) | kids, pendências 62 e 74 | grande | Vruuum! 2.0 no ar em 23/Dez (kids, pendência 103), só com o Three.js do motor; personagens entre jogos: 1ª versão em 22/Nov (pendência 74), sem o motor |
 | 5 | Módulo `cena2d` (PixiJS) | todos | grande | Planejado, não feito |
 | 6 | Módulo `rive` (rostos vivos) | todos | grande | Planejado, não feito |
 
@@ -67,7 +71,7 @@ A porta ainda não existe nesta conta (08/Dez/2026; o EaglePlanONE está em cons
 ## Acessos desta conta (conferidos em 08/Dez/2026)
 
 - Repositórios ligados ao projeto: motor-pixel, kids, rise-one, rootify-one. O motor-audio dá para anexar quando precisar.
-- Ponte (Google Drive, "0-Orchestration" → `01-PONTE-GERAL`): leitura pelo conector do Google Drive.
+- Recados entre conversas: `recados/` no repositório `MarceloNeco/frentes`. A Ponte virou arquivo histórico em 20/Dez/2026.
 - Higgsfield: ligado (conector completo, conta Ultra), desde 08/Dez/2026.
 - Ferramentas das skills: node, python3 com numpy e pillow, ffmpeg e Chromium funcionam; scipy e yt-dlp se instalam com
   `pip install scipy yt-dlp` quando a skill de motion precisar.

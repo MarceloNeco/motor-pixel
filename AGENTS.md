@@ -155,7 +155,10 @@ hold a key or secret; break `/1.0/` for the apps that already point to it.
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 — adopted `AGENTS.md` (common block v1.0.2), one-line `CLAUDE.md`, `docs/STATE.md` and
+- Last delivery: 24/Dez/2026 — documents only: `docs/STATE.md` and `docs/HANDOFF.md` brought up to date; the sync between the
+  two accounts lives in `MarceloNeco/frentes` (line "Pixel", `passagens/pixel.md`), and the Ponte is an archive since
+  20/Dez/2026 (common block here still v1.0.2; copy the newer one on the next delivery). Engine unchanged (1.0.0).
+- Before: 08/Dez/2026 — adopted `AGENTS.md` (common block v1.0.2), one-line `CLAUDE.md`, `docs/STATE.md` and
   `docs/HANDOFF.md`; the old-name test no longer reads the historical prompts. Engine unchanged (1.0.0).
 - Who worked when:
 
@@ -163,5 +166,6 @@ hold a key or secret; break `/1.0/` for the apps that already point to it.
   |---|---|---|---|
   | 2026-11-16 | 2026-11-26 | Claude Code (cloud), old account | Engine 1.0.0, examples, tests, 3D skills |
   | 2026-12-08 | 2026-12-08 | Claude Code (cloud), new account, project "PIXEL Image Engine" | Migration: base rules adopted |
+  | 2026-12-24 | 2026-12-24 | Cloud coding session, marceloneco account | Documents synced for the two accounts |
 
-- Next step: see `docs/STATE.md`, section "Próximos passos" (Bolinho FM DJ video is first).
+- Next step: see `docs/STATE.md`, section "Próximos passos".
