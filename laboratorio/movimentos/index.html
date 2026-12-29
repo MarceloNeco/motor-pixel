@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório — biblioteca de movimentos (teste em blocos)</title>
+<link rel="stylesheet" href="../../exemplos/estilo.css">
+<style>
+  .lab-nota { position: fixed; left: 0; right: 0; top: 0; padding: 8px 12px; font: 13px/1.35 system-ui, sans-serif; color: #dfe3ff; background: rgba(20, 22, 50, .78); }
+  .lab-nota b { color: #fff; }
+  .lab-nota i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 8px; }
+  .barra button[aria-pressed="true"] { outline: 3px solid #ff6a2b; }
+</style>
+</head>
+<body>
+<canvas class="cena" id="stage" aria-label="Boneco de blocos fazendo o exercício"></canvas>
+<div class="lab-nota" id="note">Teste interno, fora do ar. Rascunho em blocos: os movimentos ainda não foram conferidos por um profissional.</div>
+<div class="barra" id="bar"></div>
+<script type="module">
+import { Motor } from '../../1.0/motor.js';
+import { poseAt, centerOfMass } from './kinematics.js';
+import { createMannequin, PALETTE } from './mannequin.js';
+
+const IDS = ['squat', 'push-up', 'side-plank'];
+const VIEW = { squat: [2.4, 0.5, 2.4], 'push-up': [2.7, 0.55, 1.5], 'side-plank': [-1.3, 0.8, 2.9] }; // camera, from the centre of the body
+const LIGHT = { primary: '#ff5a1f', secondary: '#ffb38a' };
+const get = (f) => fetch('data/' + f).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
+
+const { cena3d, realce3d, nucleo } = await Motor.usar('cena3d', 'realce3d', 'nucleo');
+const [skeleton, muscles, ...list] = await Promise.all([get('skeleton.json'), get('muscles.json'), ...IDS.map((id) => get('exercises/' + id + '.move.json'))]);
+const moves = Object.fromEntries(list.map((m) => [m.id, m]));
+const label = Object.fromEntries(muscles.groups.map((g) => [g.id, g.names.pt]));
+
+const stage = cena3d.criarCena(document.getElementById('stage'), { girar: true, fundo: '#1b1d3a', camera: [2.6, 1.4, 2.2], alvo: [0, 0.8, 0] });
+const THREE = stage.THREE;
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ color: '#2a2d55', roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stage.scene.add(floor);
+const man = createMannequin(THREE, skeleton);
+stage.scene.add(man.group);
+const glow = realce3d.criarRealce(man.group, stage, { corAtivo: LIGHT.primary, corApoio: LIGHT.secondary });
+
+const still = nucleo.reduzirMovimento();
+let current = null, clock = 0, phase = 0, points = null, frozen = null;
+const sides = (ids) => ids.flatMap((g) => [g + '_l', g + '_r']);
+
+function draw() {
+  const m = moves[current], pose = poseAt(m, still ? m.duration / 2 : clock);
+  phase = pose.phase; points = man.pose(pose);
+}
+function select(id) {
+  current = id; clock = 0;
+  const m = moves[id];
+  glow.realcar({ principal: sides(m.muscles.primary), apoio: sides(m.muscles.secondary), pulsar: false });
+  draw();
+  const c = centerOfMass(skeleton, points), v = VIEW[id];
+  stage.camera.position.set(c[0] + v[0], c[1] + v[1], c[2] + v[2]);
+  stage.controles.target.set(c[0], c[1], c[2]); stage.controles.update();
+  for (const b of document.querySelectorAll('#bar button')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  const names = (ids) => ids.map((g) => label[g]).join(', ');
+  document.getElementById('note').innerHTML = '<b>' + m.names.pt + '</b> · teste interno, rascunho em blocos, ainda sem a conferência de um profissional.<br>'
+    + '<i style="background:' + LIGHT.primary + '"></i>principal: ' + names(m.muscles.primary) + '<i style="background:' + LIGHT.secondary + '"></i>apoio: ' + names(m.muscles.secondary);
+}
+for (const id of IDS) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.id = id; b.textContent = moves[id].names.pt; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => select(id);
+  document.getElementById('bar').append(b);
+}
+stage.aCadaQuadro((dt) => { if (!current || still || frozen !== null) return; clock += Math.min(dt, 0.1); draw(); });
+select(new URLSearchParams(location.search).get('e') || 'squat');
+
+window.__lab = {
+  ready: true, select,
+  /** For tests and for the pose sheet: stop the clock at a share of the repetition (0 to 1), or null to run again. */
+  freeze(u) { frozen = u; if (u !== null) { clock = u * moves[current].duration; draw(); } },
+  state: () => ({ exercise: current, phase, pelvisY: points.pelvis[1], colors: man.colors(), meshes: skeleton.shapes.length,
+    palette: { primary: LIGHT.primary, secondary: LIGHT.secondary, off: PALETTE.off } }),
+  /** Share of the picture that is not the background (0 to 1). */
+  painted() {
+    const r = stage.renderer, gl = r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+    r.render(stage.scene, stage.camera); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let n = 0, total = 0;
+    for (let i = 0; i < px.length; i += 64) { total++; if (px[i] > 120 && px[i + 1] > 110) n++; }
+    return n / total;
+  },
+};
+</script>
+</body>
+</html>

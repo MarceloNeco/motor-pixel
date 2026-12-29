@@ -35,4 +35,4 @@ Boneco bonito (base do MakeHuman); mapa do corpo em vetor; sistema nervoso; mais
 app; flexão com as pernas apoiadas nos joelhos e outras variações; segunda fonte de músculos (wger: não foi possível ler nesta sessão).
 
 ## Histórico
-- 29/12/2026: ficha criada; testes vermelhos primeiro; depois o código.
+- 29/12/2026: ficha criada; testes vermelhos primeiro (16 falhando); depois o código (16 passando). Câmeras ajustadas depois de ver as folhas de poses.
