@@ -1,0 +1,224 @@
+{
+ "version": 1,
+ "id": "side-plank",
+ "status": "draft",
+ "names": {
+  "pt": "Prancha lateral",
+  "en": "Side plank",
+  "es": "Plancha lateral"
+ },
+ "duration": 4,
+ "loop": true,
+ "symmetric": false,
+ "hold": true,
+ "muscles": {
+  "primary": [
+   "obliques"
+  ],
+  "secondary": [
+   "deltoid_front",
+   "deltoid_rear"
+  ],
+  "unconfirmed": [
+   "glute_medius",
+   "lower_back"
+  ]
+ },
+ "anchor": {
+  "point": "outer_l",
+  "at": [
+   0,
+   0,
+   0
+  ]
+ },
+ "keyframes": [
+  {
+   "t": 0,
+   "root": [
+    0,
+    0,
+    -74.6
+   ],
+   "joints": {
+    "spine": {
+     "lateral": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "neck": {
+     "lateral": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "upperarm_l": {
+     "abduction": 74.6,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "forearm_l": {
+     "flexion": 90,
+     "pronation": 0
+    },
+    "hand_l": {
+     "extension": 0
+    },
+    "thigh_l": {
+     "abduction": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "shank_l": {
+     "flexion": 0
+    },
+    "foot_l": {
+     "dorsiflexion": 0
+    },
+    "upperarm_r": {
+     "abduction": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "forearm_r": {
+     "flexion": 0,
+     "pronation": 0
+    },
+    "hand_r": {
+     "extension": 0
+    },
+    "thigh_r": {
+     "abduction": -6,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "shank_r": {
+     "flexion": 0
+    },
+    "foot_r": {
+     "dorsiflexion": 0
+    }
+   }
+  },
+  {
+   "t": 1,
+   "root": [
+    0,
+    0,
+    -74.6
+   ],
+   "joints": {
+    "spine": {
+     "lateral": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "neck": {
+     "lateral": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "upperarm_l": {
+     "abduction": 74.6,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "forearm_l": {
+     "flexion": 90,
+     "pronation": 0
+    },
+    "hand_l": {
+     "extension": 0
+    },
+    "thigh_l": {
+     "abduction": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "shank_l": {
+     "flexion": 0
+    },
+    "foot_l": {
+     "dorsiflexion": 0
+    },
+    "upperarm_r": {
+     "abduction": 0,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "forearm_r": {
+     "flexion": 0,
+     "pronation": 0
+    },
+    "hand_r": {
+     "extension": 0
+    },
+    "thigh_r": {
+     "abduction": -6,
+     "flexion": 0,
+     "rotation": 0
+    },
+    "shank_r": {
+     "flexion": 0
+    },
+    "foot_r": {
+     "dorsiflexion": 0
+    }
+   }
+  }
+ ],
+ "contacts": [
+  {
+   "points": [
+    "outer_l"
+   ],
+   "tolHeight": 0.01,
+   "tolSlide": 0.01
+  },
+  {
+   "points": [
+    "elbow_l"
+   ],
+   "height": 0.035,
+   "tolHeight": 0.01,
+   "tolSlide": 0.01
+  }
+ ],
+ "balance": {
+  "points": [
+   "outer_l",
+   "heel_l",
+   "toe_l",
+   "elbow_l",
+   "wrist_l",
+   "hand_tip_l"
+  ]
+ },
+ "balanceMargin": 0.02,
+ "rules": [
+  {
+   "type": "collinear",
+   "points": [
+    "neck",
+    "pelvis",
+    "mid_ankle"
+   ],
+   "maxDeg": 5,
+   "why": "neck, hip and ankle in line"
+  },
+  {
+   "type": "over",
+   "a": "elbow_l",
+   "b": "shoulder_l",
+   "tol": 0.03,
+   "why": "elbow under the shoulder"
+  },
+  {
+   "type": "jointAlways",
+   "joint": "spine",
+   "dof": "lateral",
+   "min": -5,
+   "max": 5,
+   "why": "hips do not sag"
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "groups": [
+  {
+   "id": "trapezius",
+   "view": "back",
+   "names": {
+    "pt": "Trapézio",
+    "en": "Trapezius",
+    "es": "Trapecio"
+   }
+  },
+  {
+   "id": "deltoid_front",
+   "view": "front",
+   "names": {
+    "pt": "Ombro (frente)",
+    "en": "Front shoulder",
+    "es": "Hombro (delante)"
+   }
+  },
+  {
+   "id": "deltoid_rear",
+   "view": "back",
+   "names": {
+    "pt": "Ombro (trás)",
+    "en": "Rear shoulder",
+    "es": "Hombro (detrás)"
+   }
+  },
+  {
+   "id": "chest",
+   "view": "front",
+   "names": {
+    "pt": "Peitoral",
+    "en": "Chest",
+    "es": "Pectoral"
+   }
+  },
+  {
+   "id": "biceps",
+   "view": "front",
+   "names": {
+    "pt": "Bíceps",
+    "en": "Biceps",
+    "es": "Bíceps"
+   }
+  },
+  {
+   "id": "triceps",
+   "view": "back",
+   "names": {
+    "pt": "Tríceps",
+    "en": "Triceps",
+    "es": "Tríceps"
+   }
+  },
+  {
+   "id": "forearms",
+   "view": "front",
+   "names": {
+    "pt": "Antebraço",
+    "en": "Forearm",
+    "es": "Antebrazo"
+   }
+  },
+  {
+   "id": "abdominals",
+   "view": "front",
+   "names": {
+    "pt": "Abdômen",
+    "en": "Abdominals",
+    "es": "Abdominales"
+   }
+  },
+  {
+   "id": "obliques",
+   "view": "front",
+   "names": {
+    "pt": "Oblíquos",
+    "en": "Obliques",
+    "es": "Oblicuos"
+   }
+  },
+  {
+   "id": "lats",
+   "view": "back",
+   "names": {
+    "pt": "Dorsal",
+    "en": "Lats",
+    "es": "Dorsal"
+   }
+  },
+  {
+   "id": "lower_back",
+   "view": "back",
+   "names": {
+    "pt": "Lombar",
+    "en": "Lower back",
+    "es": "Lumbar"
+   }
+  },
+  {
+   "id": "glutes",
+   "view": "back",
+   "names": {
+    "pt": "Glúteos",
+    "en": "Glutes",
+    "es": "Glúteos"
+   }
+  },
+  {
+   "id": "glute_medius",
+   "view": "back",
+   "names": {
+    "pt": "Glúteo médio",
+    "en": "Hip abductors",
+    "es": "Glúteo medio"
+   }
+  },
+  {
+   "id": "hip_adductors",
+   "view": "front",
+   "names": {
+    "pt": "Adutores",
+    "en": "Adductors",
+    "es": "Aductores"
+   }
+  },
+  {
+   "id": "quadriceps",
+   "view": "front",
+   "names": {
+    "pt": "Quadríceps",
+    "en": "Quadriceps",
+    "es": "Cuádriceps"
+   }
+  },
+  {
+   "id": "hamstrings",
+   "view": "back",
+   "names": {
+    "pt": "Posterior de coxa",
+    "en": "Hamstrings",
+    "es": "Isquiotibiales"
+   }
+  },
+  {
+   "id": "calves",
+   "view": "back",
+   "names": {
+    "pt": "Panturrilha",
+    "en": "Calves",
+    "es": "Gemelos"
+   }
+  },
+  {
+   "id": "tibialis",
+   "view": "front",
+   "names": {
+    "pt": "Canela",
+    "en": "Shin",
+    "es": "Tibial"
+   }
+  }
+ ]
+}

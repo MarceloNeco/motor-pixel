@@ -1,0 +1,1367 @@
+{
+ "version": 1,
+ "height": 1.7,
+ "sources": {
+  "sizes": "Drillis and Contini (1966), in Winter, Biomechanics and Motor Control of Human Movement (2009)",
+  "limits": "AAOS table of normal joint ranges; two limits carry a note and wait for the professional"
+ },
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": null,
+   "offset": [
+    0,
+    0.53,
+    0
+   ]
+  },
+  {
+   "name": "spine",
+   "parent": "pelvis",
+   "offset": [
+    0,
+    0.04,
+    0
+   ],
+   "dofs": {
+    "lateral": {
+     "axis": "z",
+     "sign": -1,
+     "min": -35,
+     "max": 35
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": 1,
+     "min": -25,
+     "max": 80
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": 1,
+     "min": -45,
+     "max": 45
+    }
+   }
+  },
+  {
+   "name": "neck",
+   "parent": "spine",
+   "offset": [
+    0,
+    0.25,
+    0
+   ],
+   "dofs": {
+    "lateral": {
+     "axis": "z",
+     "sign": -1,
+     "min": -45,
+     "max": 45
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": 1,
+     "min": -45,
+     "max": 45
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": 1,
+     "min": -60,
+     "max": 60
+    }
+   }
+  },
+  {
+   "name": "upperarm_l",
+   "parent": "spine",
+   "offset": [
+    0.1295,
+    0.248,
+    0
+   ],
+   "dofs": {
+    "abduction": {
+     "axis": "z",
+     "sign": 1,
+     "min": -30,
+     "max": 180
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -60,
+     "max": 180
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": 1,
+     "min": -90,
+     "max": 90
+    }
+   }
+  },
+  {
+   "name": "forearm_l",
+   "parent": "upperarm_l",
+   "offset": [
+    0,
+    -0.186,
+    0
+   ],
+   "dofs": {
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": 0,
+     "max": 150
+    },
+    "pronation": {
+     "axis": "y",
+     "sign": 1,
+     "min": -80,
+     "max": 80
+    }
+   }
+  },
+  {
+   "name": "hand_l",
+   "parent": "forearm_l",
+   "offset": [
+    0,
+    -0.146,
+    0
+   ],
+   "dofs": {
+    "extension": {
+     "axis": "x",
+     "sign": -1,
+     "min": -80,
+     "max": 90,
+     "note": "AAOS says 70 without load; 90 with the body weight on the palm: to be confirmed by the professional"
+    }
+   }
+  },
+  {
+   "name": "thigh_l",
+   "parent": "pelvis",
+   "offset": [
+    0.0955,
+    0,
+    0
+   ],
+   "dofs": {
+    "abduction": {
+     "axis": "z",
+     "sign": 1,
+     "min": -30,
+     "max": 45
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -30,
+     "max": 120
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": 1,
+     "min": -45,
+     "max": 45
+    }
+   }
+  },
+  {
+   "name": "shank_l",
+   "parent": "thigh_l",
+   "offset": [
+    0,
+    -0.245,
+    0
+   ],
+   "dofs": {
+    "flexion": {
+     "axis": "x",
+     "sign": 1,
+     "min": 0,
+     "max": 135
+    }
+   }
+  },
+  {
+   "name": "foot_l",
+   "parent": "shank_l",
+   "offset": [
+    0,
+    -0.246,
+    0
+   ],
+   "dofs": {
+    "dorsiflexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -50,
+     "max": 35,
+     "note": "AAOS says 20 without load; 35 with the body weight on the foot: to be confirmed by the professional"
+    }
+   }
+  },
+  {
+   "name": "upperarm_r",
+   "parent": "spine",
+   "offset": [
+    -0.1295,
+    0.248,
+    0
+   ],
+   "dofs": {
+    "abduction": {
+     "axis": "z",
+     "sign": -1,
+     "min": -30,
+     "max": 180
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -60,
+     "max": 180
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": -1,
+     "min": -90,
+     "max": 90
+    }
+   }
+  },
+  {
+   "name": "forearm_r",
+   "parent": "upperarm_r",
+   "offset": [
+    0,
+    -0.186,
+    0
+   ],
+   "dofs": {
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": 0,
+     "max": 150
+    },
+    "pronation": {
+     "axis": "y",
+     "sign": -1,
+     "min": -80,
+     "max": 80
+    }
+   }
+  },
+  {
+   "name": "hand_r",
+   "parent": "forearm_r",
+   "offset": [
+    0,
+    -0.146,
+    0
+   ],
+   "dofs": {
+    "extension": {
+     "axis": "x",
+     "sign": -1,
+     "min": -80,
+     "max": 90,
+     "note": "AAOS says 70 without load; 90 with the body weight on the palm: to be confirmed by the professional"
+    }
+   }
+  },
+  {
+   "name": "thigh_r",
+   "parent": "pelvis",
+   "offset": [
+    -0.0955,
+    0,
+    0
+   ],
+   "dofs": {
+    "abduction": {
+     "axis": "z",
+     "sign": -1,
+     "min": -30,
+     "max": 45
+    },
+    "flexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -30,
+     "max": 120
+    },
+    "rotation": {
+     "axis": "y",
+     "sign": -1,
+     "min": -45,
+     "max": 45
+    }
+   }
+  },
+  {
+   "name": "shank_r",
+   "parent": "thigh_r",
+   "offset": [
+    0,
+    -0.245,
+    0
+   ],
+   "dofs": {
+    "flexion": {
+     "axis": "x",
+     "sign": 1,
+     "min": 0,
+     "max": 135
+    }
+   }
+  },
+  {
+   "name": "foot_r",
+   "parent": "shank_r",
+   "offset": [
+    0,
+    -0.246,
+    0
+   ],
+   "dofs": {
+    "dorsiflexion": {
+     "axis": "x",
+     "sign": -1,
+     "min": -50,
+     "max": 35,
+     "note": "AAOS says 20 without load; 35 with the body weight on the foot: to be confirmed by the professional"
+    }
+   }
+  }
+ ],
+ "points": [
+  {
+   "name": "pelvis",
+   "bone": "pelvis",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "belly",
+   "bone": "pelvis",
+   "at": [
+    0,
+    0.03,
+    0.055
+   ]
+  },
+  {
+   "name": "sternum",
+   "bone": "spine",
+   "at": [
+    0,
+    0.19,
+    0.06
+   ]
+  },
+  {
+   "name": "neck",
+   "bone": "neck",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "head_top",
+   "bone": "neck",
+   "at": [
+    0,
+    0.15,
+    0
+   ]
+  },
+  {
+   "name": "nose",
+   "bone": "neck",
+   "at": [
+    0,
+    0.085,
+    0.055
+   ]
+  },
+  {
+   "name": "shoulder_l",
+   "bone": "upperarm_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "elbow_l",
+   "bone": "forearm_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "wrist_l",
+   "bone": "hand_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "hand_tip_l",
+   "bone": "hand_l",
+   "at": [
+    0,
+    -0.1,
+    0
+   ]
+  },
+  {
+   "name": "hip_l",
+   "bone": "thigh_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "knee_l",
+   "bone": "shank_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ankle_l",
+   "bone": "foot_l",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "heel_l",
+   "bone": "foot_l",
+   "at": [
+    0,
+    -0.039,
+    -0.04
+   ]
+  },
+  {
+   "name": "toe_l",
+   "bone": "foot_l",
+   "at": [
+    0,
+    -0.039,
+    0.112
+   ]
+  },
+  {
+   "name": "outer_l",
+   "bone": "foot_l",
+   "at": [
+    0.028,
+    -0.02,
+    0.036
+   ]
+  },
+  {
+   "name": "shoulder_r",
+   "bone": "upperarm_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "elbow_r",
+   "bone": "forearm_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "wrist_r",
+   "bone": "hand_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "hand_tip_r",
+   "bone": "hand_r",
+   "at": [
+    0,
+    -0.1,
+    0
+   ]
+  },
+  {
+   "name": "hip_r",
+   "bone": "thigh_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "knee_r",
+   "bone": "shank_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ankle_r",
+   "bone": "foot_r",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "heel_r",
+   "bone": "foot_r",
+   "at": [
+    0,
+    -0.039,
+    -0.04
+   ]
+  },
+  {
+   "name": "toe_r",
+   "bone": "foot_r",
+   "at": [
+    0,
+    -0.039,
+    0.112
+   ]
+  },
+  {
+   "name": "outer_r",
+   "bone": "foot_r",
+   "at": [
+    -0.028,
+    -0.02,
+    0.036
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "from": "neck",
+   "to": "head_top",
+   "mass": 0.081
+  },
+  {
+   "from": "pelvis",
+   "to": "neck",
+   "mass": 0.497
+  },
+  {
+   "from": "shoulder_l",
+   "to": "elbow_l",
+   "mass": 0.028
+  },
+  {
+   "from": "elbow_l",
+   "to": "wrist_l",
+   "mass": 0.016
+  },
+  {
+   "from": "wrist_l",
+   "to": "hand_tip_l",
+   "mass": 0.006
+  },
+  {
+   "from": "hip_l",
+   "to": "knee_l",
+   "mass": 0.1
+  },
+  {
+   "from": "knee_l",
+   "to": "ankle_l",
+   "mass": 0.0465
+  },
+  {
+   "from": "heel_l",
+   "to": "toe_l",
+   "mass": 0.0145
+  },
+  {
+   "from": "shoulder_r",
+   "to": "elbow_r",
+   "mass": 0.028
+  },
+  {
+   "from": "elbow_r",
+   "to": "wrist_r",
+   "mass": 0.016
+  },
+  {
+   "from": "wrist_r",
+   "to": "hand_tip_r",
+   "mass": 0.006
+  },
+  {
+   "from": "hip_r",
+   "to": "knee_r",
+   "mass": 0.1
+  },
+  {
+   "from": "knee_r",
+   "to": "ankle_r",
+   "mass": 0.0465
+  },
+  {
+   "from": "heel_r",
+   "to": "toe_r",
+   "mass": 0.0145
+  }
+ ],
+ "shapes": [
+  {
+   "bone": "pelvis",
+   "center": [
+    0,
+    0.03,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "bone": "spine",
+   "center": [
+    0,
+    0.125,
+    0
+   ],
+   "size": [
+    0.22,
+    0.25,
+    0.11
+   ]
+  },
+  {
+   "bone": "neck",
+   "center": [
+    0,
+    0.015,
+    0
+   ],
+   "size": [
+    0.05,
+    0.04,
+    0.05
+   ]
+  },
+  {
+   "bone": "neck",
+   "center": [
+    0,
+    0.09,
+    0.005
+   ],
+   "size": [
+    0.085,
+    0.12,
+    0.1
+   ]
+  },
+  {
+   "bone": "upperarm_l",
+   "center": [
+    0,
+    -0.093,
+    0
+   ],
+   "size": [
+    0.055,
+    0.186,
+    0.055
+   ]
+  },
+  {
+   "bone": "forearm_l",
+   "center": [
+    0,
+    -0.073,
+    0
+   ],
+   "size": [
+    0.045,
+    0.146,
+    0.045
+   ]
+  },
+  {
+   "bone": "hand_l",
+   "center": [
+    0,
+    -0.05,
+    0
+   ],
+   "size": [
+    0.02,
+    0.1,
+    0.045
+   ]
+  },
+  {
+   "bone": "thigh_l",
+   "center": [
+    0,
+    -0.1225,
+    0
+   ],
+   "size": [
+    0.075,
+    0.245,
+    0.08
+   ]
+  },
+  {
+   "bone": "shank_l",
+   "center": [
+    0,
+    -0.123,
+    0
+   ],
+   "size": [
+    0.055,
+    0.246,
+    0.06
+   ]
+  },
+  {
+   "bone": "foot_l",
+   "center": [
+    0,
+    -0.022,
+    0.036
+   ],
+   "size": [
+    0.05,
+    0.034,
+    0.152
+   ]
+  },
+  {
+   "bone": "thigh_l",
+   "muscle": "quadriceps_l",
+   "center": [
+    0,
+    -0.11,
+    0.041
+   ],
+   "size": [
+    0.065,
+    0.17,
+    0.006
+   ]
+  },
+  {
+   "bone": "thigh_l",
+   "muscle": "hamstrings_l",
+   "center": [
+    0,
+    -0.12,
+    -0.041
+   ],
+   "size": [
+    0.065,
+    0.17,
+    0.006
+   ]
+  },
+  {
+   "bone": "thigh_l",
+   "muscle": "hip_adductors_l",
+   "center": [
+    -0.038,
+    -0.08,
+    0
+   ],
+   "size": [
+    0.006,
+    0.12,
+    0.06
+   ]
+  },
+  {
+   "bone": "shank_l",
+   "muscle": "calves_l",
+   "center": [
+    0,
+    -0.09,
+    -0.031
+   ],
+   "size": [
+    0.05,
+    0.13,
+    0.006
+   ]
+  },
+  {
+   "bone": "shank_l",
+   "muscle": "tibialis_l",
+   "center": [
+    0,
+    -0.1,
+    0.031
+   ],
+   "size": [
+    0.035,
+    0.14,
+    0.006
+   ]
+  },
+  {
+   "bone": "pelvis",
+   "muscle": "glutes_l",
+   "center": [
+    0.05,
+    0.02,
+    -0.056
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.006
+   ]
+  },
+  {
+   "bone": "pelvis",
+   "muscle": "glute_medius_l",
+   "center": [
+    0.101,
+    0.045,
+    0
+   ],
+   "size": [
+    0.006,
+    0.06,
+    0.07
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "abdominals_l",
+   "center": [
+    0.035,
+    0.07,
+    0.056
+   ],
+   "size": [
+    0.065,
+    0.13,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "obliques_l",
+   "center": [
+    0.111,
+    0.07,
+    0
+   ],
+   "size": [
+    0.006,
+    0.12,
+    0.09
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "chest_l",
+   "center": [
+    0.055,
+    0.195,
+    0.056
+   ],
+   "size": [
+    0.1,
+    0.09,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "lower_back_l",
+   "center": [
+    0.035,
+    0.06,
+    -0.056
+   ],
+   "size": [
+    0.06,
+    0.11,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "lats_l",
+   "center": [
+    0.06,
+    0.15,
+    -0.056
+   ],
+   "size": [
+    0.1,
+    0.07,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "trapezius_l",
+   "center": [
+    0.05,
+    0.225,
+    -0.056
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_l",
+   "muscle": "deltoid_front_l",
+   "center": [
+    0,
+    -0.03,
+    0.029
+   ],
+   "size": [
+    0.05,
+    0.06,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_l",
+   "muscle": "deltoid_rear_l",
+   "center": [
+    0,
+    -0.03,
+    -0.029
+   ],
+   "size": [
+    0.05,
+    0.06,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_l",
+   "muscle": "biceps_l",
+   "center": [
+    0,
+    -0.125,
+    0.029
+   ],
+   "size": [
+    0.045,
+    0.1,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_l",
+   "muscle": "triceps_l",
+   "center": [
+    0,
+    -0.115,
+    -0.029
+   ],
+   "size": [
+    0.045,
+    0.12,
+    0.006
+   ]
+  },
+  {
+   "bone": "forearm_l",
+   "muscle": "forearms_l",
+   "center": [
+    0,
+    -0.06,
+    0.024
+   ],
+   "size": [
+    0.038,
+    0.1,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_r",
+   "center": [
+    0,
+    -0.093,
+    0
+   ],
+   "size": [
+    0.055,
+    0.186,
+    0.055
+   ]
+  },
+  {
+   "bone": "forearm_r",
+   "center": [
+    0,
+    -0.073,
+    0
+   ],
+   "size": [
+    0.045,
+    0.146,
+    0.045
+   ]
+  },
+  {
+   "bone": "hand_r",
+   "center": [
+    0,
+    -0.05,
+    0
+   ],
+   "size": [
+    0.02,
+    0.1,
+    0.045
+   ]
+  },
+  {
+   "bone": "thigh_r",
+   "center": [
+    0,
+    -0.1225,
+    0
+   ],
+   "size": [
+    0.075,
+    0.245,
+    0.08
+   ]
+  },
+  {
+   "bone": "shank_r",
+   "center": [
+    0,
+    -0.123,
+    0
+   ],
+   "size": [
+    0.055,
+    0.246,
+    0.06
+   ]
+  },
+  {
+   "bone": "foot_r",
+   "center": [
+    0,
+    -0.022,
+    0.036
+   ],
+   "size": [
+    0.05,
+    0.034,
+    0.152
+   ]
+  },
+  {
+   "bone": "thigh_r",
+   "muscle": "quadriceps_r",
+   "center": [
+    0,
+    -0.11,
+    0.041
+   ],
+   "size": [
+    0.065,
+    0.17,
+    0.006
+   ]
+  },
+  {
+   "bone": "thigh_r",
+   "muscle": "hamstrings_r",
+   "center": [
+    0,
+    -0.12,
+    -0.041
+   ],
+   "size": [
+    0.065,
+    0.17,
+    0.006
+   ]
+  },
+  {
+   "bone": "thigh_r",
+   "muscle": "hip_adductors_r",
+   "center": [
+    0.038,
+    -0.08,
+    0
+   ],
+   "size": [
+    0.006,
+    0.12,
+    0.06
+   ]
+  },
+  {
+   "bone": "shank_r",
+   "muscle": "calves_r",
+   "center": [
+    0,
+    -0.09,
+    -0.031
+   ],
+   "size": [
+    0.05,
+    0.13,
+    0.006
+   ]
+  },
+  {
+   "bone": "shank_r",
+   "muscle": "tibialis_r",
+   "center": [
+    0,
+    -0.1,
+    0.031
+   ],
+   "size": [
+    0.035,
+    0.14,
+    0.006
+   ]
+  },
+  {
+   "bone": "pelvis",
+   "muscle": "glutes_r",
+   "center": [
+    -0.05,
+    0.02,
+    -0.056
+   ],
+   "size": [
+    0.09,
+    0.09,
+    0.006
+   ]
+  },
+  {
+   "bone": "pelvis",
+   "muscle": "glute_medius_r",
+   "center": [
+    -0.101,
+    0.045,
+    0
+   ],
+   "size": [
+    0.006,
+    0.06,
+    0.07
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "abdominals_r",
+   "center": [
+    -0.035,
+    0.07,
+    0.056
+   ],
+   "size": [
+    0.065,
+    0.13,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "obliques_r",
+   "center": [
+    -0.111,
+    0.07,
+    0
+   ],
+   "size": [
+    0.006,
+    0.12,
+    0.09
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "chest_r",
+   "center": [
+    -0.055,
+    0.195,
+    0.056
+   ],
+   "size": [
+    0.1,
+    0.09,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "lower_back_r",
+   "center": [
+    -0.035,
+    0.06,
+    -0.056
+   ],
+   "size": [
+    0.06,
+    0.11,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "lats_r",
+   "center": [
+    -0.06,
+    0.15,
+    -0.056
+   ],
+   "size": [
+    0.1,
+    0.07,
+    0.006
+   ]
+  },
+  {
+   "bone": "spine",
+   "muscle": "trapezius_r",
+   "center": [
+    -0.05,
+    0.225,
+    -0.056
+   ],
+   "size": [
+    0.1,
+    0.05,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_r",
+   "muscle": "deltoid_front_r",
+   "center": [
+    0,
+    -0.03,
+    0.029
+   ],
+   "size": [
+    0.05,
+    0.06,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_r",
+   "muscle": "deltoid_rear_r",
+   "center": [
+    0,
+    -0.03,
+    -0.029
+   ],
+   "size": [
+    0.05,
+    0.06,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_r",
+   "muscle": "biceps_r",
+   "center": [
+    0,
+    -0.125,
+    0.029
+   ],
+   "size": [
+    0.045,
+    0.1,
+    0.006
+   ]
+  },
+  {
+   "bone": "upperarm_r",
+   "muscle": "triceps_r",
+   "center": [
+    0,
+    -0.115,
+    -0.029
+   ],
+   "size": [
+    0.045,
+    0.12,
+    0.006
+   ]
+  },
+  {
+   "bone": "forearm_r",
+   "muscle": "forearms_r",
+   "center": [
+    0,
+    -0.06,
+    0.024
+   ],
+   "size": [
+    0.038,
+    0.1,
+    0.006
+   ]
+  }
+ ]
+}

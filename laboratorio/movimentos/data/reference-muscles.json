@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "note": "A second source (wger) could not be read in the session of 29/12/2026: still to be compared.",
+ "map": {
+  "quadriceps": [
+   "quadriceps"
+  ],
+  "glutes": [
+   "glutes"
+  ],
+  "hamstrings": [
+   "hamstrings"
+  ],
+  "chest": [
+   "chest"
+  ],
+  "shoulders": [
+   "deltoid_front",
+   "deltoid_rear"
+  ],
+  "triceps": [
+   "triceps"
+  ],
+  "abdominals": [
+   "abdominals",
+   "obliques"
+  ]
+ },
+ "exercises": {
+  "squat": {
+   "sources": [
+    {
+     "name": "free-exercise-db",
+     "entry": "Bodyweight Squat",
+     "url": "https://github.com/yuhonas/free-exercise-db",
+     "license": "Unlicense (public domain), data only",
+     "primary": [
+      "quadriceps"
+     ],
+     "secondary": [
+      "glutes",
+      "hamstrings"
+     ],
+     "read": "2026-12-29"
+    }
+   ]
+  },
+  "push-up": {
+   "sources": [
+    {
+     "name": "free-exercise-db",
+     "entry": "Pushups",
+     "url": "https://github.com/yuhonas/free-exercise-db",
+     "license": "Unlicense (public domain), data only",
+     "primary": [
+      "chest"
+     ],
+     "secondary": [
+      "shoulders",
+      "triceps"
+     ],
+     "read": "2026-12-29"
+    }
+   ]
+  },
+  "side-plank": {
+   "sources": [
+    {
+     "name": "free-exercise-db",
+     "entry": "Side Bridge",
+     "url": "https://github.com/yuhonas/free-exercise-db",
+     "license": "Unlicense (public domain), data only",
+     "primary": [
+      "abdominals"
+     ],
+     "secondary": [
+      "shoulders"
+     ],
+     "read": "2026-12-29"
+    }
+   ]
+  }
+ }
+}

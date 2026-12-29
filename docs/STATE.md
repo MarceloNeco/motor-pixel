@@ -13,6 +13,16 @@ Atualizado em 24/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 - Quem usa: H-rraaa, Aqua, Mão na Massa e Vruuum! 2.0, no `kids`. Os quatro importam só o Three.js de `1.0/libs/`; nenhum usa os
   módulos do motor ainda.
 
+## Em teste, fora do ar (29/Dez/2026): biblioteca de movimentos do corpo
+- Ideia 65 do banco de ideias. Quadro em `docs/quadro-de-projeto/biblioteca-de-movimentos/` (página 0 congelada em 24/Dez; página 1 proposta),
+  ficha em `docs/specs/movimentos-teste.md`, código em `laboratorio/movimentos/` (leia o `LEIA-ME.md` de lá), testes em
+  `teste/movimentos.test.js` (16, vermelhos primeiro). **Ramo `claude/project-thread-h5n9b5`, não juntado à `main`; nada em `1.0/` mudou.**
+- Regra do dono por delegação (29/Dez): **rascunho em blocos primeiro**: movimento, câmera e ritmo acertados em 3D simples antes de
+  qualquer acabamento ou vídeo pago.
+- Em aberto, só o dono decide: o profissional que confere os movimentos. Nenhum movimento entra num app antes disso.
+- Falta: revisão independente da fatia (antes de juntar), boneco bonito sobre a base livre do MakeHuman (imagem parada aprovada antes),
+  mapa do corpo em vetor, medir no tablet Fire.
+
 ## Próximos passos (ordem proposta ao dono em 08/Dez/2026)
 
 | # | O quê | Para quem | Custo | Observação |
