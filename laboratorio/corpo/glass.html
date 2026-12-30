@@ -12,6 +12,13 @@
   .tag { position: absolute; bottom: 28px; width: 480px; text-align: center; font-size: 22px; }
   .chip { position: absolute; top: 200px; width: 200px; text-align: center; font-size: 18px; line-height: 1.35; }
   .chip small { display: block; font-size: 15px; color: #93a6c6; }
+  .key, .here { display: none; }
+  .mix .key { display: block; position: absolute; left: 660px; top: 52px; width: 460px; font-size: 18px; }
+  .key .bar { height: 14px; border-radius: 7px; margin: 10px 0 6px; background: linear-gradient(90deg, #7a3208, #f0801c, #ffe04a); }
+  .key .ends { display: flex; justify-content: space-between; font-size: 15px; color: #93a6c6; }
+  .key .hurt { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  .ring { width: 14px; height: 14px; border-radius: 50%; background: #ff3fd8; box-shadow: 0 0 0 4px #000, 0 0 0 6px #ff3fd8, 0 0 0 10px #000, 0 0 0 12px #d934b8; margin: 0 12px; }
+  .mix .here { display: block; position: absolute; font-size: 18px; font-weight: 600; color: #ff7be6; }
 </style>
 </head>
 <body>
@@ -19,6 +26,13 @@
   <canvas id="c" width="3840" height="2200"></canvas>
   <h1>Supino reto</h1>
   <div class="sub">Rascunho para aprovar o visual. Os desenhos dos músculos ainda são aproximados.</div>
+  <div class="key">Músculo em trabalho<div class="bar"></div><div class="ends"><span>pouco</span><span>muito</span></div>
+    <div class="hurt"><span class="ring"></span>Onde dói (exemplo inventado)</div></div>
+  <svg class="here" width="1920" height="1100" style="left:0;top:0" stroke="#ff7be6" stroke-width="1.5"><path d="M348 349L392 322"/><path d="M739 538L800 612"/><path d="M1280 397L1322 372"/><path d="M1685 574L1748 642"/></svg>
+  <div class="here" style="left:398px;top:309px">Dor no ombro</div>
+  <div class="here" style="left:806px;top:599px">Dor nas costas</div>
+  <div class="here" style="left:1328px;top:359px">Dor no ombro</div>
+  <div class="here" style="left:1754px;top:629px">Dor nas costas</div>
   <div class="chip" style="left:1230px">Peito<small>principal</small></div>
   <div class="chip" style="left:1445px">Ombros<small>auxiliar</small></div>
   <div class="chip" style="left:1660px">Tríceps<small>auxiliar</small></div>
@@ -41,12 +55,14 @@ const W = 1920, H = 1100, S = 2;
 
 const VERT = `
   attribute vec3 rest; attribute vec3 restNormal;
-  varying vec3 vRest, vRestN, vN;
-  void main() { vRest = rest; vRestN = restNormal; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+  varying vec3 vRest, vRestN, vN, vAt;
+  void main() { vAt = position; vRest = rest; vRestN = restNormal; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAG = `
-  uniform sampler2D front, back; uniform vec3 deep, edge, mainC, helpC; uniform vec4 box; uniform float side, top, dress, crop;
-  varying vec3 vRest, vRestN, vN;
+  uniform sampler2D front, back; uniform vec3 deep, edge, mainC, helpC; uniform vec4 box; uniform float side, top, dress, crop, heat; uniform vec3 pain[2];
+  varying vec3 vRest, vRestN, vN, vAt;
   float band(float v, float at, float w) { return exp(-pow((v - at) / w, 2.0)); }
+  // muscle at work: brown, orange, yellow; never pink, so that it stays away from the colour of pain
+  vec3 ramp(float v) { return mix(mix(vec3(.3, .05, .0), vec3(1.1, .27, .0), smoothstep(.1, .45, v)), vec3(1.9, 1.15, .1), smoothstep(.45, 1.0, v)); }
   void main() {
     vec3 n = normalize(vN); float nz = abs(n.z);
     vec2 uv = vec2(abs(vRest.x) / box.x, (vRest.y - box.z) / (box.y - box.z));
@@ -72,18 +88,29 @@ const FRAG = `
     c += (edge + vec3(.35, .45, .5) * length(edge)) * line * .9;
     // the lit muscle shows through the clothes, a little weaker
     float lit = mix(1.0, .8, cloth) * step(.5, side); // the far side does not show its lit muscles: it would confuse front and back
-    c *= 1.0 - .75 * clamp(m.g + m.b, 0.0, 1.0) * lit;
-    c += (mainC * m.g + helpC * m.b) * lit * (.55 + .45 * nz);
+    c *= 1.0 - mix(.75, .97, heat) * clamp(m.g + m.b, 0.0, 1.0) * lit;
+    vec3 worked = mainC * m.g + helpC * m.b;
+    if (heat > .5) worked = ramp(clamp(m.g * 1.12, 0.0, 1.0)) * smoothstep(.02, .2, m.g) + ramp(m.b * .5) * smoothstep(.02, .2, m.b) * .8;
+    c += worked * lit * (.55 + .45 * nz);
+    // pain: another colour and another shape (rings), so it is never read as a working muscle
+    if (heat > .5 && side > .5) for (int i = 0; i < 2; i++) {
+      if ((pain[i].z > 0.0) != ahead) continue;
+      float d = distance(vAt.xy, pain[i].xy), r = abs(pain[i].z);
+      float area = 1.0 - smoothstep(r * 1.0, r * 1.12, d);
+      c = mix(c, c * .12 + vec3(.1, .0, .1), area);
+      c += vec3(1.9, .06, 1.35) * area * (1.1 * exp(-pow(d / (r * .26), 2.0)) + band(d, r * .52, r * .06) + band(d, r * .78, r * .05) * .8 + band(d, r, r * .045) * .7);
+    }
     c *= mix(1.0, smoothstep(1.55, 2.5, y) * (1.0 - smoothstep(2.7, 3.3, ax)) * (1.0 - smoothstep(5.9, 6.3, y)), crop);
     gl_FragColor = vec4(c * side * inside, 1.0);
   }`;
 
 window.draw = (data, name = 'blue') => {
+  const heat = name === 'mix'; if (heat) { name = 'blue'; document.getElementById('stage').classList.add('mix'); }
   const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true });
   renderer.setSize(W * S, H * S, false); renderer.autoClear = false; renderer.setClearColor(0x000000, 1);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const sheetOf = (list, only) => { const t = new THREE.CanvasTexture(paint(list, only)); t.anisotropy = 8; return t; };
-  const maps = { all: [sheetOf(FRONT), sheetOf(BACK)] };
+  const sheetOf = (list, only, hot) => { const t = new THREE.CanvasTexture(paint(list, only, hot)); t.anisotropy = 8; return t; };
+  const maps = { all: [sheetOf(FRONT, null, heat), sheetOf(BACK, null, heat)] };
   for (const [k, re] of [['chest', /^chest/], ['shoulder', /^shoulder( back)?$/], ['triceps', /^triceps/]]) maps[k] = [sheetOf(FRONT, re), sheetOf(BACK, re)];
 
   const shape = (positions) => {
@@ -97,13 +124,24 @@ window.draw = (data, name = 'blue') => {
     bodies[who] = shape(data[who]);
     bodies[who].setAttribute('rest', rest.getAttribute('position')); bodies[who].setAttribute('restNormal', rest.getAttribute('normal'));
   }
+  // Pain spots are written on the base mesh ([x, y, size]; size above zero = front, below = back) and follow each body.
+  const PAINS = [[1.75, 5.25, .5], [.45, 2.0, -.55]];
+  const placed = (who, [x, y, size]) => {
+    let best = 0, near = 99; const n = rest.getAttribute('normal');
+    for (let i = 0; i < data.base.length; i += 3) {
+      const d = Math.hypot(data.base[i] - x, data.base[i + 1] - y);
+      if (d < near && n.getZ(i / 3) * size > 0) { near = d; best = i; }
+    }
+    return new THREE.Vector3(data[who][best], data[who][best + 1], size);
+  };
   // Each body: its far side first, dim (this is what makes it see-through), then its near side.
   const body = (who, colours, map, dress) => {
     const p = PALETTES[colours], group = new THREE.Group();
     const material = (side, amount) => new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, side, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { front: { value: maps[map][0] }, back: { value: maps[map][1] }, deep: { value: p.deep }, edge: { value: p.edge }, mainC: { value: p.main }, helpC: { value: p.help },
-        box: { value: new THREE.Vector4(BOX.x, BOX.top, BOX.bottom, 0) }, side: { value: amount }, top: { value: who === 'herFit' ? 1 : 0 }, dress: { value: dress }, crop: { value: 1 - dress } },
+        box: { value: new THREE.Vector4(BOX.x, BOX.top, BOX.bottom, 0) }, side: { value: amount }, top: { value: who === 'herFit' ? 1 : 0 }, dress: { value: dress }, crop: { value: 1 - dress }, heat: { value: heat && dress ? 1 : 0 },
+        pain: { value: PAINS.map((p) => placed(who, p)) } },
     });
     const far = new THREE.Mesh(bodies[who], material(THREE.BackSide, .2)); far.renderOrder = 0;
     const depth = new THREE.Mesh(bodies[who], new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })); depth.renderOrder = 1; depth.material.transparent = true;

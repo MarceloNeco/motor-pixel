@@ -63,8 +63,9 @@ function outline(points) {
 
 const sheet = () => Object.assign(document.createElement('canvas'), { width: Math.round(BOX.x * UNIT), height: Math.round((BOX.top - BOX.bottom) * UNIT) });
 
+// heat: the lit muscle is hottest in its belly and cools towards the edge, instead of one flat colour.
 // One picture per side. Red: the light that gathers at the edge of each muscle. Green: main. Blue: helper.
-export function paint(list, only) {
+export function paint(list, only, heat) {
   const out = sheet(), g = out.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height);
   g.globalCompositeOperation = 'lighter';
@@ -76,7 +77,11 @@ export function paint(list, only) {
     if (!role || (only && !only.test(name))) continue;
     const [r, l] = role === 'main' ? ['rgba(0,215,0,1)', 'rgba(0,0,0,.62)'] : ['rgba(0,0,215,1)', 'rgba(0,0,0,.62)'];
     const lit = sheet(), q = lit.getContext('2d');
-    q.filter = 'blur(5px)'; q.fillStyle = r; q.fill(path); q.filter = 'blur(1.4px)';
+    if (heat) {
+      q.save(); q.clip(path); q.fillStyle = role === 'main' ? 'rgb(0,60,0)' : 'rgb(0,0,60)'; q.fillRect(0, 0, lit.width, lit.height);
+      q.filter = `blur(${role === 'main' ? 46 : 26}px)`; q.fillStyle = r; q.fill(path); q.restore();
+    } else { q.filter = 'blur(5px)'; q.fillStyle = r; q.fill(path); }
+    q.filter = 'blur(1.4px)';
     q.globalCompositeOperation = 'source-atop'; q.strokeStyle = l; q.lineWidth = 3.4;
     const to = px(PULL[name]), from = points.map(px);
     const mid = from.reduce((s, p) => [s[0] + p[0] / from.length, s[1] + p[1] / from.length], [0, 0]);

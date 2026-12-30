@@ -12,6 +12,7 @@ para aprovar antes de qualquer página ou movimento (30/12/2026). Pesquisa que d
 | `muscles.js` | O mapa dos músculos da segunda opção: contornos escritos à mão, um lado só (o outro é espelho), os mesmos para Ele e Ela |
 | `still.cjs` | Tira a imagem |
 | `boneco-transparente.png` | A segunda imagem, em azul |
+| `boneco-mistura.png` | A mistura pedida pelo dono (30/12/2026), cor `mix`: corpo transparente, mapa de calor por dentro (laranja a amarelo) e a dor em rosa, com anéis. As dores são um exemplo inventado |
 | `boneco-supino.png` | A imagem mostrada ao dono |
 
 Como refazer:
