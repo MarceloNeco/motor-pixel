@@ -41,10 +41,29 @@ export const BACK = [
   ['thigh back in', [[.62, -.8], [1.14, -.7], [1.24, -1.8], [1.36, -2.8], [1.24, -3.5], [1.08, -3.2], [.88, -2.2]]],
   ['calf out', [[1.76, -3.9], [2.08, -4.1], [2.32, -4.7], [2.3, -5.3], [2.08, -5.66], [1.86, -5.3], [1.76, -4.6]]],
   ['calf in', [[1.26, -4.1], [1.54, -3.92], [1.68, -4.4], [1.8, -5.3], [1.74, -5.8], [1.52, -5.5], [1.32, -4.8]]],
+  ['glute', [[.12, .95], [.5, 1.2], [1.1, 1.0], [1.52, .4], [1.5, -.15], [1.12, -.5], [.5, -.55], [.14, -.2]]],
   ['heel cord', [[1.84, -5.9], [2.06, -5.86], [2.24, -6.6], [2.3, -7.3], [2.16, -7.3], [2.0, -6.6]]],
 ];
 // Where the fibres of a lit muscle run to.
 export const PULL = { chest: [2.2, 5.0], shoulder: [2.6, 4.4], 'shoulder back': [2.6, 4.4], 'triceps out': [3.1, 3.5], 'triceps in': [2.9, 3.3] };
+
+// The six groups a person can light. An outline that belongs to no group is only drawn (LOOSE).
+export const GROUPS = {
+  chest: ['chest'],
+  shoulders: ['shoulder', 'shoulder back'],
+  arms: ['biceps', 'triceps out', 'triceps in', 'forearm out', 'forearm in'],
+  back: ['upper back', 'shoulder blade', 'back wing', 'spine', 'side back'],
+  belly: ['abs 1', 'abs 2', 'abs 3', 'abs 4', 'side 1', 'side 2', 'side 3', 'side 4'],
+  legs: ['thigh middle', 'thigh out', 'thigh in', 'shin', 'calf edge out', 'calf edge in', 'glute', 'thigh back out', 'thigh back in', 'calf out', 'calf in'],
+};
+export const LOOSE = ['neck', 'neck front', 'knee', 'heel cord'];
+
+const middle = (points) => points.reduce((s, p) => [s[0] + p[0] / points.length, s[1] + p[1] / points.length], [0, 0]);
+// Without a written target the fibres run to the end of the muscle farthest from its middle.
+const pullOf = (points) => {
+  const m = middle(points), far = points.reduce((a, b) => (Math.hypot(b[0] - m[0], b[1] - m[1]) > Math.hypot(a[0] - m[0], a[1] - m[1]) ? b : a));
+  return [m[0] + (far[0] - m[0]) * 1.25, m[1] + (far[1] - m[1]) * 1.25];
+};
 
 const UNIT = 236;
 export const BOX = { x: 5.2, top: 8.7, bottom: -8.6 };
@@ -64,6 +83,7 @@ function outline(points) {
 const sheet = () => Object.assign(document.createElement('canvas'), { width: Math.round(BOX.x * UNIT), height: Math.round((BOX.top - BOX.bottom) * UNIT) });
 
 // heat: the lit muscle is hottest in its belly and cools towards the edge, instead of one flat colour.
+// heat 'fit': the same, with the belly in proportion to each muscle, so that small ones get hot too.
 // One picture per side. Red: the light that gathers at the edge of each muscle. Green: main. Blue: helper.
 export function paint(list, only, heat) {
   const out = sheet(), g = out.getContext('2d');
@@ -79,20 +99,53 @@ export function paint(list, only, heat) {
     const lit = sheet(), q = lit.getContext('2d');
     if (heat) {
       q.save(); q.clip(path); q.fillStyle = role === 'main' ? 'rgb(0,60,0)' : 'rgb(0,0,60)'; q.fillRect(0, 0, lit.width, lit.height);
-      q.filter = `blur(${role === 'main' ? 46 : 26}px)`; q.fillStyle = r; q.fill(path); q.restore();
+      const wide = role === 'main' ? 46 : 26, half = Math.min(...points.map((p) => Math.hypot(p[0] - middle(points)[0], p[1] - middle(points)[1])));
+      q.filter = `blur(${heat === 'fit' ? Math.min(wide, half * UNIT * .3) : wide}px)`; q.fillStyle = r; q.fill(path); q.restore();
     } else { q.filter = 'blur(5px)'; q.fillStyle = r; q.fill(path); }
     q.filter = 'blur(1.4px)';
     q.globalCompositeOperation = 'source-atop'; q.strokeStyle = l; q.lineWidth = 3.4;
-    const to = px(PULL[name]), from = points.map(px);
-    const mid = from.reduce((s, p) => [s[0] + p[0] / from.length, s[1] + p[1] / from.length], [0, 0]);
+    const to = px(PULL[name] || pullOf(points)), from = points.map(px);
+    const mid = middle(from);
     const base = Math.atan2(mid[1] - to[1], mid[0] - to[0]);
     for (let k = -22; k <= 22; k++) {
       const t = base + k * .052, far = 640;
-      q.beginPath(); q.moveTo(...to);
+      if (heat !== 'fit' || k === -22) q.beginPath();
+      q.moveTo(...to);
       q.quadraticCurveTo(to[0] + Math.cos(t * .7 + base * .3) * far * .5, to[1] + Math.sin(t * .7 + base * .3) * far * .5, to[0] + Math.cos(t) * far, to[1] + Math.sin(t) * far);
-      q.stroke();
+      if (heat !== 'fit' || k === 22) q.stroke(); // one stroke for all is much faster when every muscle is painted
     }
     g.drawImage(lit, 0, 0);
   }
   return out;
+}
+
+// Which group each place belongs to, as flat greys (40 a step), a little wider than the outline so that its soft edge is covered.
+export function places(list) {
+  const out = sheet(), g = out.getContext('2d'), names = Object.keys(GROUPS);
+  g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height); g.lineJoin = 'round';
+  const step = (name) => (names.findIndex((k) => GROUPS[k].includes(name)) + 1) * 40;
+  for (const wide of [16, 0]) for (const [name, points] of list) {
+    const v = step(name); if (!v) continue;
+    g.fillStyle = g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = wide; const path = outline(points);
+    if (wide) g.stroke(path); g.fill(path);
+  }
+  return out;
+}
+
+// The group under a place of the base mesh (front or back), or the nearest one up to `reach` away; null when there is none.
+export function groupAt(front, x, y, reach = .4) {
+  let best = null, near = reach; x = Math.abs(x);
+  for (const [name, p] of front ? FRONT : BACK) {
+    const group = Object.keys(GROUPS).find((k) => GROUPS[k].includes(name)); if (!group) continue;
+    let inside = false, d = 99;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [ax, ay] = p[j], [bx, by] = p[i];
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+      const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+      d = Math.min(d, Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)));
+    }
+    if (inside) return group;
+    if (d < near) { near = d; best = group; }
+  }
+  return best;
 }
