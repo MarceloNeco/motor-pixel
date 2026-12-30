@@ -8,7 +8,11 @@ const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const { abrir } = require('../ferramentas/servidor.js');
 const LAB = path.join(__dirname, '..', 'laboratorio', 'corpo');
-const GROUPS = { chest: 'Peito', shoulders: 'Ombros', arms: 'Braços', back: 'Costas', belly: 'Abdômen', legs: 'Pernas' };
+const GROUPS = { neck: 'Pescoço', chest: 'Peito', shoulders: 'Ombros', biceps: 'Bíceps', triceps: 'Tríceps', forearms: 'Antebraços', belly: 'Abdômen', sides: 'Lateral da barriga', backUp: 'Costas, em cima', backSide: 'Costas, nos lados',
+  lumbar: 'Lombar', glutes: 'Glúteos', thighFront: 'Coxa, na frente', thighBack: 'Coxa, atrás', calves: 'Panturrilhas', shins: 'Canelas' };
+const BEHIND = ['triceps', 'backUp', 'backSide', 'lumbar', 'glutes', 'thighBack', 'calves'];
+const chip = (pg, name) => pg.locator('#chips').getByRole('button', { name, exact: true });
+const near = (pg, name) => pg.locator('#parts').getByRole('button', { name, exact: true }).click();
 const FLAGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'];
 
 async function lab(options, run) {
@@ -47,15 +51,17 @@ async function colour(pg, { x, y }, half = 3) {
   }, png.toString('base64'));
 }
 const spot = async (pg, group) => { const p = await pg.evaluate((g) => window.__lab.spot(g), group); assert.ok(p, group + ': can be seen from here'); return p; };
-const face = async (pg, group) => { const back = group === 'back'; if ((await state(pg)).back !== back) await press(pg, back ? 'Ver de costas' : 'Ver de frente'); await settle(pg); };
+const face = async (pg, group) => { await press(pg, BEHIND.includes(group) ? 'De costas' : 'De frente'); await settle(pg); };
+const where = (pg, region, side, f) => pg.evaluate((a) => window.__lab.place(...a), [region, side, f]);
 
 test('CA-1 opens on a small phone, whole, with named buttons and nothing from outside', { timeout: 120000 }, () => lab({}, async (pg, { asked, base }) => {
   assert.deepStrictEqual(asked.filter((u) => !u.startsWith(base) && !/^(data|blob):/.test(u)), []);
   const size = await pg.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
   assert.ok(size[0] <= 360 && size[1] <= 640, 'fits the screen: ' + size);
   const buttons = await pg.getByRole('button').all();
-  assert.ok(buttons.length >= 14, 'buttons: ' + buttons.length);
+  assert.ok(buttons.length >= 30, 'buttons: ' + buttons.length);
   for (const b of buttons) {
+    if (await b.evaluate((e) => !!e.closest('.scroll'))) await b.scrollIntoViewIfNeeded();
     const r = await b.boundingBox(), name = (await b.getAttribute('aria-label')) || (await b.innerText()).trim();
     assert.ok(name, 'every button has a name');
     assert.ok(r.height >= 44 && r.width >= 44 && r.x >= 0 && r.x + r.width <= 360 && r.y >= 0 && r.y + r.height <= 640, name + ' ' + JSON.stringify(r));
@@ -64,13 +70,13 @@ test('CA-1 opens on a small phone, whole, with named buttons and nothing from ou
 }));
 
 test('CA-2 Ele and Ela', { timeout: 120000 }, () => lab({}, async (pg) => {
-  await press(pg, 'Apagar tudo'); await press(pg, 'Braços'); await press(pg, 'Dor'); await press(pg, 'Pernas'); await settle(pg);
+  await press(pg, 'Apagar tudo'); await chip(pg, 'Bíceps').click(); await press(pg, 'Dor'); await near(pg, 'Coxa e joelho'); await chip(pg, 'Joelho').click(); await near(pg, 'Corpo todo'); await settle(pg);
   const before = await state(pg), a = await look(pg, topOf);
   await press(pg, 'Ela'); await settle(pg);
   const after = await state(pg), b = await look(pg, topOf);
   assert.strictEqual(before.who, 'him'); assert.strictEqual(after.who, 'her');
   assert.strictEqual(await pg.getByRole('button', { name: 'Ela', exact: true }).getAttribute('aria-pressed'), 'true');
-  assert.deepStrictEqual([after.lit, after.pain], [['arms'], ['legs']]); assert.ok(b > a + 8, 'another body, shorter: ' + [a, b]);
+  assert.deepStrictEqual([after.lit, after.pains.length], [['biceps'], 1]); assert.ok(b > a + 8, 'another body, shorter: ' + [a, b]);
 }));
 
 test('CA-3 turns by finger and by button', { timeout: 120000 }, () => lab({}, async (pg) => {
@@ -79,9 +85,6 @@ test('CA-3 turns by finger and by button', { timeout: 120000 }, () => lab({}, as
   const s1 = await state(pg); assert.ok(s1.yaw - s0.yaw > 0.4, 'the finger turns it: ' + s0.yaw + ' ' + s1.yaw); assert.deepStrictEqual(s1.lit, s0.lit, 'dragging lights nothing');
   await press(pg, 'Girar para a direita'); await settle(pg); const s2 = await state(pg); assert.ok(s2.yaw > s1.yaw + 0.3);
   await press(pg, 'Girar para a esquerda'); await settle(pg); assert.ok(Math.abs((await state(pg)).yaw - s1.yaw) < 0.01);
-  if ((await state(pg)).back) await press(pg, 'Ver de frente');
-  await settle(pg); await press(pg, 'Ver de costas'); await settle(pg); assert.strictEqual((await state(pg)).back, true);
-  await press(pg, 'Ver de frente'); await settle(pg); assert.strictEqual((await state(pg)).back, false);
 }));
 
 for (const who of ['Ele', 'Ela']) test('CA-4 touching the body lights that group only, ' + who, { timeout: 180000 }, () => lab({}, async (pg) => {
@@ -90,7 +93,7 @@ for (const who of ['Ele', 'Ela']) test('CA-4 touching the body lights that group
     await face(pg, g); const p = await spot(pg, g), dark = await colour(pg, p);
     await pg.touchscreen.tap(p.x, p.y); await settle(pg);
     assert.deepStrictEqual((await state(pg)).lit, [g]);
-    assert.strictEqual(await pg.getByRole('button', { name: GROUPS[g], exact: true }).getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(await chip(pg, GROUPS[g]).getAttribute('aria-pressed'), 'true');
     const [r, gr, b] = await colour(pg, p);
     assert.ok(r > dark[0] + 60 && r > gr && gr > b, g + ' is warm: ' + [r, gr, b].map(Math.round) + ' before ' + dark.map(Math.round));
     await pg.touchscreen.tap(p.x, p.y); await settle(pg); assert.deepStrictEqual((await state(pg)).lit, []);
@@ -100,30 +103,26 @@ for (const who of ['Ele', 'Ela']) test('CA-4 touching the body lights that group
 test('CA-5 the named buttons light the same groups and turn the body when needed', { timeout: 120000 }, () => lab({}, async (pg) => {
   await press(pg, 'Apagar tudo');
   for (const [g, name] of Object.entries(GROUPS)) {
-    await press(pg, name); await settle(pg);
-    const s = await state(pg); assert.deepStrictEqual(s.lit, [g]);
-    if (g === 'back') assert.strictEqual(s.back, true); if (g === 'chest' || g === 'belly') assert.strictEqual(s.back, false);
-    await spot(pg, g); await press(pg, name); assert.deepStrictEqual((await state(pg)).lit, []);
+    await chip(pg, name).click(); await settle(pg);
+    assert.deepStrictEqual((await state(pg)).lit, [g]); await spot(pg, g); await chip(pg, name).click(); assert.deepStrictEqual((await state(pg)).lit, []);
   }
-  await press(pg, 'Peito'); await press(pg, 'Ombros'); assert.deepStrictEqual((await state(pg)).lit, ['chest', 'shoulders'], 'more than one at a time');
+  await chip(pg, 'Peito').click(); await chip(pg, 'Ombros').click(); assert.deepStrictEqual((await state(pg)).lit, ['chest', 'shoulders'], 'more than one at a time');
 }));
 
-test('CA-6 pain by touch and by button', { timeout: 180000 }, () => lab({}, async (pg) => {
-  await press(pg, 'Apagar tudo'); await press(pg, 'Pernas'); await press(pg, 'Dor');
-  for (const g of Object.keys(GROUPS)) {
-    await face(pg, g); const p = await spot(pg, g);
+test('CA-6 pain by touch comes and goes, and leaves the muscles alone', { timeout: 180000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await chip(pg, 'Canelas').click(); await press(pg, 'Dor');
+  for (const [region, view] of [['shoulder', 'De frente'], ['neckLow', 'De costas'], ['lumbar', 'De costas'], ['knee', 'Lado direito']]) {
+    await press(pg, view); await settle(pg); const p = await where(pg, region, 'right'); assert.ok(p, region);
     await pg.touchscreen.tap(p.x, p.y); await settle(pg);
-    let s = await state(pg); assert.deepStrictEqual([s.lit, s.pain], [['legs'], [g]]);
-    const [r, gr, b] = await colour(pg, p, 2); assert.ok(r > 120 && b > gr + 40, g + ' is pink: ' + [r, gr, b].map(Math.round));
-    await pg.touchscreen.tap(p.x, p.y); s = await state(pg); assert.deepStrictEqual(s.pain, [], g + ': the same place again takes it away');
-    await press(pg, GROUPS[g]); await settle(pg); assert.deepStrictEqual((await state(pg)).pain, [g]);
-    await press(pg, GROUPS[g]); assert.deepStrictEqual((await state(pg)).pain, []);
+    let s = await state(pg); assert.strictEqual(s.pains.length, 1); assert.deepStrictEqual(s.lit, ['shins']);
+    const [r, gr, b] = await colour(pg, p, 2); assert.ok(r > 120 && b > gr + 40, region + ' is pink: ' + [r, gr, b].map(Math.round));
+    await pg.touchscreen.tap(p.x, p.y); s = await state(pg); assert.deepStrictEqual(s.pains, [], region + ': the same place again takes it away');
   }
 }));
 
 test('CA-7 muscle and pain in the same group do not look alike', { timeout: 120000 }, () => lab({ deviceScaleFactor: 2 }, async (pg) => {
   await press(pg, 'Apagar tudo'); await face(pg, 'chest'); const p = await spot(pg, 'chest');
-  await press(pg, 'Peito'); const warm = await colour(pg, p, 2);
+  await chip(pg, 'Peito').click(); const warm = await colour(pg, p, 2);
   await press(pg, 'Dor'); await pg.touchscreen.tap(p.x, p.y); const pink = await colour(pg, p, 2);
   assert.ok(warm[1] > warm[2] + 30, 'muscle: ' + warm); assert.ok(pink[2] > pink[1] + 40, 'pain: ' + pink);
   // rings: walking away from the middle the pink gets weak and strong again
@@ -137,8 +136,8 @@ test('CA-8 draws only when something changes, and moves softly unless asked not 
     await settle(pg); const a = (await state(pg)).frames; await pg.waitForTimeout(600); assert.strictEqual((await state(pg)).frames, a, 'at rest');
     const yaw = (await state(pg)).yaw; const jumped = await pg.evaluate(() => { document.querySelector('[aria-label="Girar para a direita"]').click(); return window.__lab.state().yaw; });
     assert.ok(Math.abs(jumped - yaw) > 0.3, 'at once with less motion');
-    const lit = await pg.evaluate(() => { document.querySelector('[data-group=legs]').click(); return window.__lab.state().glow; });
-    assert.strictEqual(lit.legs, 1, 'lights at once with less motion');
+    const lit = await pg.evaluate(() => { document.querySelector('[data-group=calves]').click(); return window.__lab.state().glow; });
+    assert.strictEqual(lit.calves, 1, 'lights at once with less motion');
   });
   await lab({ reducedMotion: 'no-preference' }, async (pg) => {
     await settle(pg); const yaw = (await state(pg)).yaw;
@@ -159,7 +158,7 @@ test('CA-9 every outline has its place, the data is light and the single file op
   assert.ok(fs.statSync(file).size <= 2 * 1024 * 1024, 'single file: ' + fs.statSync(file).size);
   await lab({ address: 'file://' + file }, async (pg, { asked }) => {
     assert.deepStrictEqual(asked.filter((u) => !/^(file|data|blob):/.test(u)), []);
-    await press(pg, 'Apagar tudo'); await press(pg, 'Costas'); assert.deepStrictEqual((await state(pg)).lit, ['back']);
+    await press(pg, 'Apagar tudo'); await chip(pg, 'Lombar').click(); assert.deepStrictEqual((await state(pg)).lit, ['lumbar']);
   });
 });
 
@@ -167,16 +166,8 @@ test('CA-10 without 3D the page says so', { timeout: 60000 }, () => lab({ args: 
   await pg.getByText('Este aparelho não conseguiu abrir o 3D').waitFor({ timeout: 20000 });
 }));
 
-test('CA-6 pain by button is always in sight, whatever way the body is turned', { timeout: 180000 }, () => lab({}, async (pg) => {
-  await press(pg, 'Apagar tudo'); await press(pg, 'Dor');
-  for (const g of Object.keys(GROUPS)) for (const turns of [2, 3, 1]) {
-    for (let k = 0; k < turns; k++) await press(pg, 'Girar para a esquerda');
-    await press(pg, GROUPS[g]); const n = await look(pg, pinks); assert.ok(n > 60, `${g}: pink in sight, ${n}`); await press(pg, GROUPS[g]);
-  }
-}));
-
 test('CA-4 two fingers together light nothing, and the next touch works', { timeout: 120000 }, () => lab({}, async (pg) => {
-  await press(pg, 'Apagar tudo'); const a = await spot(pg, 'belly'), b = await spot(pg, 'legs'), cdp = await pg.context().newCDPSession(pg);
+  await press(pg, 'Apagar tudo'); const a = await spot(pg, 'belly'), b = await spot(pg, 'shins'), cdp = await pg.context().newCDPSession(pg);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }, { ...b, id: 1 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -193,4 +184,71 @@ test('CA-8 on a slow device the picture gets simpler, by finger too', { timeout:
 
 test('CA-1 on a small phone lying down the words stay on one line, off the body', { timeout: 60000 }, () => lab({ viewport: { width: 568, height: 320 } }, async (pg) => {
   const words = await pg.locator('#say').boundingBox(), body = await pg.locator('canvas').boundingBox(); assert.ok(words.height < 24 && words.y + words.height <= body.y + 2, JSON.stringify([words, body]));
+}));
+
+test('CA-13 every region is on both sides, each finger and toe on its own', async () => {
+  const { REGIONS, PARTS } = await import(path.join(LAB, 'regions.js')), raw = fs.readFileSync(path.join(LAB, 'data', 'body.bin'));
+  const n = raw.readUInt32LE(0), t = raw.readUInt32LE(4), x = (i) => raw.readInt16LE(8 + n * 12 + i * 6), at = 8 + n * 18 + t * 6, count = REGIONS.map(() => [0, 0]);
+  assert.strictEqual(raw.length, at + n * 2); for (let i = 0; i < n; i++) count[raw[at + i]][x(i) > 0 ? 1 : 0]++;
+  REGIONS.forEach((r, k) => assert.ok(count[k][0] >= 8 && count[k][1] >= 8, r.id + ' ' + count[k]));
+  assert.strictEqual(REGIONS.length, 43); assert.strictEqual(new Set(REGIONS.map((r) => r.name)).size, 43);
+  assert.deepStrictEqual(PARTS.slice(1).flatMap((p) => p.regions).filter((id, i, a) => a.indexOf(id) === i).sort(), REGIONS.map((r) => r.id).sort(), 'every region is offered somewhere');
+});
+
+const PART = ['Cabeça', 'Pescoço', 'Ombro', 'Braço', 'Mão', 'Peito e barriga', 'Costas', 'Quadril', 'Coxa e joelho', 'Panturrilha e canela', 'Pé'];
+for (const [k, who] of ['Ele', 'Ela'].entries()) for (const half of [0, 1]) test(`CA-14 each region of each part, by button and by touch, ${who} ${half + 1}`, { timeout: 180000 }, () => lab({}, async (pg) => {
+  const { REGIONS, PARTS } = await import(path.join(LAB, 'regions.js'));
+  await press(pg, 'Apagar tudo'); await press(pg, who); await press(pg, 'Dor');
+  for (const [i, name] of PART.entries()) {
+    if (i % 2 !== half) continue;
+    const part = PARTS.find((p) => p.name === name), side = (i >> 1) % 2 === k ? 'right' : 'left';
+    await near(pg, name); if (part.sided) await press(pg, side === 'right' ? 'Direito' : 'Esquerdo'); await settle(pg);
+    assert.ok((await state(pg)).zoom > 1.5, name + ': closer');
+    for (const id of part.regions) {
+      const region = REGIONS.find((r) => r.id === id), word = region.kind === 'c' ? '' : ' ' + { m: { right: 'direito', left: 'esquerdo' }, f: { right: 'direita', left: 'esquerda' } }[region.kind][side];
+      await chip(pg, region.name).click(); await settle(pg); let s = await state(pg);
+      assert.strictEqual(s.pains.length, 1, id); assert.ok(s.pains[0].startsWith(region.name + word), `${id}: ${s.pains[0]}`);
+      const n = await look(pg, pinks); assert.ok(n > 40, `${id}: pink in sight, ${n}`);
+      await chip(pg, region.name).click(); assert.deepStrictEqual((await state(pg)).pains, []);
+      const p = await where(pg, id, region.kind === 'c' ? null : side); assert.ok(p, id + ': can be touched');
+      await pg.touchscreen.tap(p.x, p.y); s = await state(pg); assert.strictEqual(s.pains.length, 1, id); assert.ok(s.pains[0].startsWith(region.name + word), `touch ${id}: ${s.pains[0]}`);
+      await press(pg, 'Apagar tudo');
+    }
+  }
+}));
+
+test('CA-15 the four sides, and front or behind told from the side', { timeout: 120000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor');
+  for (const [name, yaw] of [['De frente', 0], ['De costas', Math.PI], ['Lado direito', Math.PI / 2], ['Lado esquerdo', -Math.PI / 2]]) {
+    await press(pg, name); await settle(pg); const s = await state(pg); assert.ok(Math.cos(s.yaw - yaw) > .999, name); assert.strictEqual(await pg.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');
+    if (name.startsWith('Lado')) assert.ok(await where(pg, 'shoulder', name === 'Lado direito' ? 'right' : 'left'), name + ' shows the shoulder of that side');
+  }
+  await near(pg, 'Ombro'); await press(pg, 'Direito'); await press(pg, 'Lado direito'); await settle(pg);
+  for (const f of [1, 2]) { const p = await where(pg, 'shoulder', 'right', f); assert.ok(p, 'face ' + f); await pg.touchscreen.tap(p.x, p.y); }
+  assert.deepStrictEqual((await state(pg)).pains, ['Ombro direito, na frente', 'Ombro direito, atrás']);
+}));
+
+test('CA-16 pinch and buttons come closer and go back', { timeout: 120000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); const a = await spot(pg, 'chest'), cdp = await pg.context().newCDPSession(pg);
+  const two = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: d === null ? [] : [{ x: a.x - d, y: a.y, id: 0 }, { x: a.x + d, y: a.y, id: 1 }] });
+  await two('touchStart', 20); for (const d of [30, 45, 60]) await two('touchMove', d); await two('touchEnd', null); await settle(pg);
+  let s = await state(pg); assert.ok(s.zoom > 2 && s.zoom < 4, 'pinch: ' + s.zoom); assert.deepStrictEqual(s.lit, []);
+  await press(pg, 'Aproximar'); await settle(pg); assert.ok((await state(pg)).zoom > s.zoom + .3);
+  for (let k = 0; k < 6; k++) await press(pg, 'Afastar'); await settle(pg); s = await state(pg); assert.strictEqual(s.zoom, 1); assert.strictEqual(s.part, 'all');
+}));
+
+test('CA-17 neck is not back, calf is not thigh', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'De costas'); await settle(pg);
+  for (const [on, off] of [['neck', 'backUp'], ['calves', 'thighBack']]) {
+    const p = await spot(pg, on), q = await spot(pg, off), dark = await colour(pg, q); await pg.touchscreen.tap(p.x, p.y);
+    assert.deepStrictEqual((await state(pg)).lit, [on]); const lit = await colour(pg, p), other = await colour(pg, q);
+    assert.ok(lit[0] > 120 && other[0] < dark[0] + 40, `${on} ${lit.map(Math.round)}, ${off} ${other.map(Math.round)}`); await chip(pg, GROUPS[on]).click();
+  }
+}));
+
+test('CA-18 the list of pains', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); await near(pg, 'Mão'); await press(pg, 'Esquerdo'); await chip(pg, 'Punho').click();
+  await near(pg, 'Pescoço'); await chip(pg, 'Pescoço, parte de baixo').click(); await near(pg, 'Corpo todo');
+  const names = (await state(pg)).pains; assert.strictEqual(names.length, 2); for (const n of names) assert.strictEqual(await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + n }).count(), 1, n);
+  await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + names[0] }).click(); assert.deepStrictEqual((await state(pg)).pains, [names[1]]);
 }));

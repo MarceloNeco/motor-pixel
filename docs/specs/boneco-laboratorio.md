@@ -35,6 +35,27 @@ um quarto do tamanho. **Só desenha quando algo muda.** Se o aparelho ficar lent
 Guardas que vieram da revisão: a dor posta pelo botão fica sempre à vista, com o corpo virado para qualquer lado (CA-6); dois dedos não
 acendem músculo (CA-4); em aparelho lento a nitidez baixa também com o dedo (CA-8); deitado, o aviso não cobre a cabeça (CA-1).
 
+## Segunda fatia (30/12/2026): regiões menores, zoom e vistas de lado
+**Pedido do dono (30/12/2026, 13h12):** "dar um zoom na mão para cada um dos dedos, no pulso [...] o pescoço não é junto com as costas [...]
+Os pés, a panturrilha [...] as regiões menores [...] de frente, de costas e de lado também", para dizer se dói na frente ou atrás.
+
+- **Arquivos a mais:** `laboratorio/corpo/regions.js` (lista das regiões e das partes), `classify.cjs` (região de cada ponto), `build.js`.
+- **Músculos:** os seis grupos viram 16 (pescoço separado das costas; panturrilha, canela, glúteo, lombar, bíceps e tríceps separados).
+- **Dor:** 43 regiões, com lado direito e esquerdo e a face (na frente, atrás, de fora, de dentro). Até 12 dores ao mesmo tempo. O nome sai
+  escrito: "Ombro direito, atrás". As regiões são por posição, não por atlas.
+- **Partes para chegar perto:** cabeça, pescoço, ombro, braço, mão, peito e barriga, costas, quadril, coxa e joelho, panturrilha e canela, pé.
+
+| # | Dado, quando, então | Teste |
+| --- | --- | --- |
+| CA-13 | Então cada região existe dos dois lados do corpo, e cada dedo da mão e do pé é uma região | "CA-13" |
+| CA-14 | Quando escolhe uma parte, então o boneco chega perto dela; e cada região da parte recebe a dor pelo botão, à vista, e pelo toque, com o nome e o lado certos | "CA-14" |
+| CA-15 | Quando escolhe de frente, de costas, lado direito ou lado esquerdo, então o boneco mostra esse lado; de lado, a dor na frente e a dor atrás do ombro saem com nomes diferentes | "CA-15" |
+| CA-16 | Quando abre dois dedos ou usa + e −, então aproxima e afasta, sem acender nada; todo afastado, volta ao corpo inteiro | "CA-16" |
+| CA-17 | Então acender o pescoço não acende as costas, e a panturrilha não acende a coxa | "CA-17" |
+| CA-18 | Dado mais de uma dor, então o corpo todo mostra a lista delas, e tocar no nome tira só aquela | "CA-18" |
+
+O CA-4, o CA-5 e o CA-6 passam a valer para os 16 grupos e para as regiões.
+
 ## Fora desta versão
 Exercício em movimento; força diferente por músculo; aproximar com dois dedos; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
 
