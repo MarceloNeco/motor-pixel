@@ -30,6 +30,12 @@ async function lab(options, run) {
 const state = (pg) => pg.evaluate(() => window.__lab.state());
 const press = (pg, name) => pg.getByRole('button', { name, exact: true }).click();
 const settle = (pg) => pg.waitForFunction(() => window.__lab.state().resting, null, { timeout: 20000 });
+const drag = async (pg, from, by, steps) => { await pg.mouse.move(from.x, from.y); await pg.mouse.down(); for (let k = 1; k <= steps; k++) await pg.mouse.move(from.x + by * k / steps, from.y); await pg.mouse.up(); };
+// reads the canvas from a picture of the screen, at one pixel a point: fn(data, width, height) runs in the page
+const look = async (pg, fn) => { await settle(pg); const png = (await pg.locator('canvas').screenshot({ scale: 'css' })).toString('base64');
+  return pg.evaluate(async ([b64, body]) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), g = c.getContext('2d'); g.drawImage(i, 0, 0); return new Function('return ' + body)()(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height); }, [png, String(fn)]); };
+const topOf = (d, w, h) => { for (let y = 0; y < h; y++) for (let x = Math.round(w * .42); x < w * .58; x++) if (d[(y * w + x) * 4 + 2] > 150) return y; return h; };
+const pinks = (d) => { let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 120 && d[i + 2] > d[i + 1] + 70 && d[i] > d[i + 1] + 70) n++; return n; };
 // the mean colour of a small square of the real screen
 async function colour(pg, { x, y }, half = 3) {
   await settle(pg);
@@ -59,12 +65,12 @@ test('CA-1 opens on a small phone, whole, with named buttons and nothing from ou
 
 test('CA-2 Ele and Ela', { timeout: 120000 }, () => lab({}, async (pg) => {
   await press(pg, 'Apagar tudo'); await press(pg, 'Braços'); await press(pg, 'Dor'); await press(pg, 'Pernas'); await settle(pg);
-  const before = await state(pg), a = await pg.locator('canvas').screenshot();
+  const before = await state(pg), a = await look(pg, topOf);
   await press(pg, 'Ela'); await settle(pg);
-  const after = await state(pg), b = await pg.locator('canvas').screenshot();
+  const after = await state(pg), b = await look(pg, topOf);
   assert.strictEqual(before.who, 'him'); assert.strictEqual(after.who, 'her');
   assert.strictEqual(await pg.getByRole('button', { name: 'Ela', exact: true }).getAttribute('aria-pressed'), 'true');
-  assert.deepStrictEqual([after.lit, after.pain], [['arms'], ['legs']]); assert.ok(!a.equals(b), 'the picture changed');
+  assert.deepStrictEqual([after.lit, after.pain], [['arms'], ['legs']]); assert.ok(b > a + 8, 'another body, shorter: ' + [a, b]);
 }));
 
 test('CA-3 turns by finger and by button', { timeout: 120000 }, () => lab({}, async (pg) => {
@@ -121,10 +127,9 @@ test('CA-7 muscle and pain in the same group do not look alike', { timeout: 1200
   await press(pg, 'Dor'); await pg.touchscreen.tap(p.x, p.y); const pink = await colour(pg, p, 2);
   assert.ok(warm[1] > warm[2] + 30, 'muscle: ' + warm); assert.ok(pink[2] > pink[1] + 40, 'pain: ' + pink);
   // rings: walking away from the middle the pink gets weak and strong again
-  const walk = []; for (let k = 0; k <= 12; k++) { const c = await colour(pg, { x: p.x, y: p.y - k }, 0.5); walk.push(c[2] - c[1]); }
-  let rises = 0; for (let k = 1; k < walk.length; k++) if (walk[k] > walk[k - 1] + 8) rises++;
-  assert.ok(rises >= 1, 'there are rings: ' + walk.map(Math.round));
-  const other = await spot(pg, 'chest'); assert.ok(other);
+  const walk = []; for (let k = 0; k <= 13; k += .5) walk.push((await colour(pg, { x: p.x, y: p.y + k }, 0.5))[0]);
+  let peaks = 0, low = walk[0], up = false; for (const v of walk) { if (!up && v > low + 25) { up = true; peaks++; low = v; } else if (up && v > low) low = v; else if (up && v < low - 25) { up = false; low = v; } else if (!up) low = Math.min(low, v); }
+  assert.ok(peaks >= 2, 'there are rings: ' + peaks + ' in ' + walk.map(Math.round));
 }));
 
 test('CA-8 draws only when something changes, and moves softly unless asked not to', { timeout: 120000 }, async () => {
@@ -132,6 +137,8 @@ test('CA-8 draws only when something changes, and moves softly unless asked not 
     await settle(pg); const a = (await state(pg)).frames; await pg.waitForTimeout(600); assert.strictEqual((await state(pg)).frames, a, 'at rest');
     const yaw = (await state(pg)).yaw; const jumped = await pg.evaluate(() => { document.querySelector('[aria-label="Girar para a direita"]').click(); return window.__lab.state().yaw; });
     assert.ok(Math.abs(jumped - yaw) > 0.3, 'at once with less motion');
+    const lit = await pg.evaluate(() => { document.querySelector('[data-group=legs]').click(); return window.__lab.state().glow; });
+    assert.strictEqual(lit.legs, 1, 'lights at once with less motion');
   });
   await lab({ reducedMotion: 'no-preference' }, async (pg) => {
     await settle(pg); const yaw = (await state(pg)).yaw;
@@ -158,4 +165,32 @@ test('CA-9 every outline has its place, the data is light and the single file op
 
 test('CA-10 without 3D the page says so', { timeout: 60000 }, () => lab({ args: ['--disable-gpu', '--disable-3d-apis'] }, async (pg) => {
   await pg.getByText('Este aparelho não conseguiu abrir o 3D').waitFor({ timeout: 20000 });
+}));
+
+test('CA-6 pain by button is always in sight, whatever way the body is turned', { timeout: 180000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor');
+  for (const g of Object.keys(GROUPS)) for (const turns of [2, 3, 1]) {
+    for (let k = 0; k < turns; k++) await press(pg, 'Girar para a esquerda');
+    await press(pg, GROUPS[g]); const n = await look(pg, pinks); assert.ok(n > 60, `${g}: pink in sight, ${n}`); await press(pg, GROUPS[g]);
+  }
+}));
+
+test('CA-4 two fingers together light nothing, and the next touch works', { timeout: 120000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); const a = await spot(pg, 'belly'), b = await spot(pg, 'legs'), cdp = await pg.context().newCDPSession(pg);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...a, id: 0 }, { ...b, id: 1 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await settle(pg); assert.deepStrictEqual((await state(pg)).lit, []);
+  await pg.touchscreen.tap(a.x, a.y); assert.deepStrictEqual((await state(pg)).lit, ['belly']);
+}));
+
+test('CA-8 on a slow device the picture gets simpler, by finger too', { timeout: 120000 }, () => lab({ deviceScaleFactor: 2, reducedMotion: 'no-preference' }, async (pg) => {
+  const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  assert.strictEqual((await state(pg)).ratio, 2); const p = await spot(pg, 'chest');
+  for (let k = 0; k < 6 && (await state(pg)).ratio === 2; k++) await drag(pg, p, k % 2 ? 90 : -90, 14);
+  assert.ok((await state(pg)).ratio < 2, 'ratio');
+}));
+
+test('CA-1 on a small phone lying down the words stay on one line, off the body', { timeout: 60000 }, () => lab({ viewport: { width: 568, height: 320 } }, async (pg) => {
+  const words = await pg.locator('#say').boundingBox(), body = await pg.locator('canvas').boundingBox(); assert.ok(words.height < 24 && words.y + words.height <= body.y + 2, JSON.stringify([words, body]));
 }));
