@@ -57,10 +57,13 @@ Os pés, a panturrilha [...] as regiões menores [...] de frente, de costas e de
 O CA-4, o CA-5 e o CA-6 passam a valer para os 16 grupos e para as regiões.
 
 ## Fora desta versão
-Exercício em movimento; força diferente por músculo; aproximar com dois dedos; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
+Exercício em movimento; força diferente por músculo; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
 
 ## Histórico
 - 30/12/2026: ficha e testes vermelhos primeiro; depois a página. Uma revisão independente: "não pode publicar", 7 achados reproduzidos
   (1 alto, 4 médios, 2 baixos; 3 deles eram testes frouxos), acima do limite de 5 do método. Como todos eram pequenos e da mesma página,
   foram consertados aqui, cada um com teste vermelho antes ou com o erro plantado que o teste novo pega. Sem segunda rodada de revisão.
 - Medido: dados 556 KB; arquivo único 1,5 MB (0,7 MB comprimido). Fluidez em aparelho real: não medida.
+- 30/12/2026, segunda fatia (regiões, zoom, quatro lados): testes vermelhos primeiro. Uma revisão independente: "pode mostrar ao dono", 5 achados
+  (2 médios, 3 baixos: músculo aceso fora do quadro no pé e no quadril, lista cortada sem sinal, zoom perdido ao virar o celular, um teste
+  frouxo, botão cortado em 320 px), todos consertados com teste. Dados 603 KB; arquivo único 1,6 MB. Aparelho real: não medido.

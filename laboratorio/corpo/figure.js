@@ -114,7 +114,7 @@ export async function createFigure(canvas, files, { calm }) {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
   const whole = new THREE.WebGLRenderTarget(1, 1, { type: half, samples: 4 }), a = new THREE.WebGLRenderTarget(1, 1, { type: half, depthBuffer: false }), b = a.clone();
 
-  let who = 'him', part = PARTS[0], left = false, ratio = 0, frames = 0, asked = 0, before = 0, slow = [], visible = 1;
+  let who = 'him', part = PARTS[0], left = false, chosen = false, ratio = 0, frames = 0, asked = 0, before = 0, slow = [], visible = 1;
   // where the person looks from, now and where it is going: turn, height, closeness, the point of the body in the middle and how much of what is in front of it is taken away
   const now = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, z: 0, cut: 9 }, aim = { ...now }, KEYS = Object.keys(now);
   const glow = new Array(NAMES.length + 1).fill(0), lit = new Set(), pains = []; // pains: points of the mesh
@@ -130,7 +130,7 @@ export async function createFigure(canvas, files, { calm }) {
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     const W = Math.round(w * ratio), H = Math.round(h * ratio); whole.setSize(W, H); for (const t of [a, b]) t.setSize(Math.ceil(W / 4), Math.ceil(H / 4));
     camera.aspect = w / h; far = Math.max(tall / 2 / tan, wide / 2 / tan / camera.aspect) + 2; visible = 2 * far * tan;
-    if (part.id !== 'all') frameIt();
+    if (part.id !== 'all' && !chosen) frameIt();
   }
   const unit = (zoom) => visible / zoom / Math.max(1, canvas.clientHeight); // size of a point of the screen, in units of the mesh
   // a pain is never drawn too small to be seen from afar
@@ -232,6 +232,7 @@ export async function createFigure(canvas, files, { calm }) {
   }
   // free closeness (fingers or buttons); all the way back is the whole body again
   function closer(by) {
+    chosen = true; // from here on the closeness is the person's: a new size of the screen does not change it
     aim.zoom = Math.min(CLOSEST, Math.max(1, aim.zoom * by)); if (aim.zoom < 1.04) { part = PARTS[0]; frameIt(); aim.pitch = 0; } else if (aim.zoom < 1.4) aim.cut = 9;
   }
 
@@ -244,7 +245,7 @@ export async function createFigure(canvas, files, { calm }) {
   const inRegion = (id, isLeft) => pains.filter((i) => REGIONS[regionOf[i]].id === id && (REGIONS[regionOf[i]].kind === 'c' || (rest.getX(i) > 0) === isLeft));
 
   return {
-    who(name) { who = name; frameIt(); if (part.id === 'all') Object.assign(now, { x: aim.x, y: aim.y, z: aim.z }); wake(); },
+    who(name) { who = name; chosen = false; frameIt(); if (part.id === 'all') Object.assign(now, { x: aim.x, y: aim.y, z: aim.z }); wake(); },
     turn(by) { aim.yaw += by; wake(); },
     // straight to one side of the body
     look(yaw) { aim.yaw = nearestTurn(yaw); aim.pitch = 0; wake(); },
@@ -260,7 +261,7 @@ export async function createFigure(canvas, files, { calm }) {
       Object.assign(now, aim); wake();
     },
     closer(by) { closer(by); wake(); },
-    go(id, isLeft) { part = PARTS.find((p) => p.id === id); left = isLeft; frameIt(); if (part.id === 'all') { aim.pitch = 0; aim.yaw = nearestTurn(Math.cos(aim.yaw) < -.5 ? Math.PI : 0); } else { aim.yaw = nearestTurn(part.back ? Math.PI : 0); aim.pitch = 0; } wake(); },
+    go(id, isLeft) { part = PARTS.find((p) => p.id === id); left = isLeft; chosen = false; frameIt(); if (part.id === 'all') { aim.pitch = 0; aim.yaw = nearestTurn(Math.cos(aim.yaw) < -.5 ? Math.PI : 0); } else { aim.yaw = nearestTurn(part.back ? Math.PI : 0); aim.pitch = 0; } wake(); },
     pick,
     light(group, on, turn) { if (on) { lit.add(group); if (turn) reveal(ofGroup(group)); } else lit.delete(group); wake(); },
     // a touch: takes away the pain that is there or marks a new one; gives the words, or null when there is no room for more

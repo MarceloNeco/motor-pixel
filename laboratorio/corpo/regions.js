@@ -26,10 +26,10 @@ export const PARTS = [
   { id: 'hand', name: 'Mão', sided: true, regions: ['wrist', 'palm', 'handBack', 'thumb', 'index', 'middle', 'ring', 'little'], muscles: ['forearms'] },
   { id: 'front', name: 'Peito e barriga', regions: ['chest', 'ribs', 'bellyUp', 'bellyLow'], muscles: ['chest', 'belly', 'sides'] },
   { id: 'back', name: 'Costas', back: true, regions: ['backUp', 'backMid', 'lumbar'], muscles: ['backUp', 'backSide', 'lumbar'] },
-  { id: 'hip', name: 'Quadril', regions: ['hip', 'groin', 'glute'], muscles: ['glutes', 'lumbar'] , sided: true },
+  { id: 'hip', name: 'Quadril', regions: ['hip', 'groin', 'glute'], muscles: ['glutes'], sided: true },
   { id: 'knee', name: 'Coxa e joelho', sided: true, regions: ['thigh', 'knee'], muscles: ['thighFront', 'thighBack'] },
   { id: 'leg', name: 'Panturrilha e canela', sided: true, back: true, regions: ['calf', 'shin'], muscles: ['calves', 'shins'] },
-  { id: 'foot', name: 'Pé', sided: true, regions: ['ankle', 'heel', 'instep', 'sole', 'toe1', 'toe2', 'toe3', 'toe4', 'toe5'], muscles: ['calves', 'shins'] },
+  { id: 'foot', name: 'Pé', sided: true, regions: ['ankle', 'heel', 'instep', 'sole', 'toe1', 'toe2', 'toe3', 'toe4', 'toe5'], muscles: [] },
 ];
 
 // The words for a place: x is where it is on the body (below zero is the person's right side).

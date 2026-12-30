@@ -36,8 +36,9 @@
   .chip.bad .hurt { display: block; background: #ff3fd8; box-shadow: 0 0 0 2px #000, 0 0 0 4px #ff3fd8; margin: 0 3px; }
   body[data-mode="pain"] #pain { background: #5d1550; border-color: #ff3fd8; }
   body:not(.ready) #tools, body:not(.ready) header .pair, body:not(.ready) .over { visibility: hidden; }
+  @media (max-width: 350px) { .row:has(#sides:not([hidden])) button, .row:has(#sides:not([hidden])) #clear { font-size: 12px; padding: 0 1px; } .row:has(#sides:not([hidden])) { gap: 4px; } }
   #sides[hidden] { display: none; }
-  @media (min-height: 760px) and (max-width: 699px), (min-width: 700px) { #chips { flex-wrap: wrap; align-content: start; height: 94px; overflow: hidden auto; } }
+  @media (min-height: 760px) and (max-width: 699px), (min-width: 700px) { #chips { flex-wrap: wrap; align-content: start; height: 120px; overflow: hidden auto; } }
   @media (min-width: 700px) { #parts { flex-wrap: wrap; } #chips { height: auto; max-height: 45vh; } }
   @media (orientation: landscape) and (max-height: 520px) { #chips { flex-wrap: nowrap !important; height: auto !important; overflow: auto hidden; } #parts { flex-wrap: nowrap; } }
   body.without #tools { display: none; }
