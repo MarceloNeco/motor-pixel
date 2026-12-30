@@ -8,13 +8,21 @@ para aprovar antes de qualquer página ou movimento (30/12/2026). Pesquisa que d
 | --- | --- |
 | `build.js` | Monta Ele e Ela a partir da mesma malha livre do MakeHuman (CC0) e marca os músculos. Os dados do MakeHuman ficam fora deste repositório |
 | `still.html` | A cena: quatro vistas, fundo escuro, peito em vermelho e auxiliares em vermelho fraco |
+| `glass.html` | Segunda opção de visual (30/12/2026): corpo transparente, contorno de luz, chão com reflexo. Cores `blue` e `green` |
+| `muscles.js` | O mapa dos músculos da segunda opção: contornos escritos à mão, um lado só (o outro é espelho), os mesmos para Ele e Ela |
 | `still.cjs` | Tira a imagem |
+| `boneco-transparente.png` | A segunda imagem, em azul |
 | `boneco-supino.png` | A imagem mostrada ao dono |
 
 Como refazer:
 1. Baixe `src/mpfb/data` do repositório `makehumancommunity/mpfb2` (só as pastas `3dobjs` e `targets/macrodetails`).
 2. `node laboratorio/corpo/build.js <pasta data> /tmp/body.json`
 3. `node laboratorio/corpo/still.cjs /tmp/body.json laboratorio/corpo/boneco-supino.png`
+
+4. Segunda opção: `node laboratorio/corpo/still.cjs /tmp/body.json saida.png glass.html blue 2` (ou `green`; leva cerca de 1 minuto).
+
+A segunda opção nasceu de 12 imagens de referência do dono. São de um anúncio de outra empresa: serviram só de estilo, a figura é nossa e
+as imagens não entram neste repositório. O brilho em volta e o reflexo são passes de tela, ainda não medidos em tablet.
 
 ## O que este rascunho é e o que não é
 - Ele e Ela são a **mesma malha** (13.380 pontos, 26.756 triângulos) com duas formas. A marcação dos músculos é uma só e serve aos dois.

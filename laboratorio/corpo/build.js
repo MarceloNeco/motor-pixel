@@ -44,7 +44,13 @@ const mixOf = (sex, muscle, extra) => [
   [`macrodetails/caucasian-${sex}-young.target.gz`, third],
   [`macrodetails/universal-${sex}-young-maxmuscle-averageweight.target.gz`, muscle],
 ].concat(extra || []);
-const bodies = { him: shape(obj.v, mixOf('male', 0.6)), her: shape(obj.v, mixOf('female', 0.3)) };
+// The see-through picture (glass.html) needs more relief, so it uses a more trained version of the same two shapes.
+const trained = (k) => ['arms/@-upperarm-muscle-incr', 'arms/@-lowerarm-muscle-incr', 'arms/@-upperarm-shoulder-muscle-incr',
+  'legs/@-upperleg-muscle-incr', 'legs/@-lowerleg-muscle-incr'].flatMap((t) => ['l', 'r'].map((s) => [t.replace('@', s) + '.target.gz', k]));
+const bodies = {
+  him: shape(obj.v, mixOf('male', 0.6)), her: shape(obj.v, mixOf('female', 0.3)),
+  himFit: shape(obj.v, mixOf('male', 1, trained(0.35))), herFit: shape(obj.v, mixOf('female', 0.65, trained(0.15))),
+};
 
 // Only the body: helpers and joint markers stay out of the picture.
 const faces = obj.groups.body;
@@ -133,7 +139,7 @@ function neutral(v) {
     relax(order.map((src) => (Math.hypot(v[src][0] - c[0], v[src][1] - c[1], v[src][2] - c[2]) < 0.42 ? 1 : 0)), 400, 1);
   }
 }
-neutral(bodies.him); neutral(bodies.her);
+Object.values(bodies).forEach(neutral);
 
 const w = weights();
 const round = (a, k) => a.map((x) => Math.round(x * k) / k);
@@ -142,6 +148,9 @@ const out = {
   index,
   him: round(order.flatMap((i) => bodies.him[i]), 1000),
   her: round(order.flatMap((i) => bodies.her[i]), 1000),
+  himFit: round(order.flatMap((i) => bodies.himFit[i]), 1000),
+  herFit: round(order.flatMap((i) => bodies.herFit[i]), 1000),
+  base: round(order.flatMap((i) => obj.v[i]), 1000),
   main: round(w.chest, 100),
   help: round(w.delt.map((d, i) => Math.max(d, w.tri[i])), 100),
 };

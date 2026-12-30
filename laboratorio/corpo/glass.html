@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Boneco transparente: imagem parada</title>
+<style>
+  html, body { margin: 0; background: #000; color: #eef4ff; font-family: Inter, system-ui, sans-serif; }
+  #stage { position: relative; width: 1920px; height: 1100px; overflow: hidden; }
+  canvas { display: block; width: 1920px; height: 1100px; }
+  h1 { position: absolute; left: 48px; top: 40px; margin: 0; font-size: 40px; font-weight: 600; }
+  .sub { position: absolute; left: 48px; top: 98px; font-size: 18px; line-height: 1.5; color: #93a6c6; width: 560px; }
+  .tag { position: absolute; bottom: 28px; width: 480px; text-align: center; font-size: 22px; }
+  .chip { position: absolute; top: 200px; width: 200px; text-align: center; font-size: 18px; line-height: 1.35; }
+  .chip small { display: block; font-size: 15px; color: #93a6c6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="3840" height="2200"></canvas>
+  <h1>Supino reto</h1>
+  <div class="sub">Rascunho para aprovar o visual. Os desenhos dos músculos ainda são aproximados.</div>
+  <div class="chip" style="left:1230px">Peito<small>principal</small></div>
+  <div class="chip" style="left:1445px">Ombros<small>auxiliar</small></div>
+  <div class="chip" style="left:1660px">Tríceps<small>auxiliar</small></div>
+  <div class="tag" style="left:0">Ele, de frente</div>
+  <div class="tag" style="left:480px">Ele, de costas</div>
+  <div class="tag" style="left:960px">Ela, de frente</div>
+  <div class="tag" style="left:1440px">Ela, de costas</div>
+</div>
+<script type="module">
+import * as THREE from '../../1.0/libs/three.module.js';
+import { FRONT, BACK, BOX, paint } from './muscles.js';
+
+// Colours are light added on black: deep = inside of the body, edge = its outline.
+const PALETTES = {
+  blue: { deep: [.002, .016, .1], edge: [.03, .34, 1.35], main: [1.7, .36, .035], help: [.62, .15, .03] },
+  green: { deep: [.002, .04, .008], edge: [.05, 1.0, .13], main: [1.7, .36, .035], help: [.62, .15, .03] },
+  white: { deep: [.004, .005, .008], edge: [.5, .56, .66], main: [1.5, 1.5, 1.5], help: [1.5, 1.5, 1.5] },
+};
+const W = 1920, H = 1100, S = 2;
+
+const VERT = `
+  attribute vec3 rest; attribute vec3 restNormal;
+  varying vec3 vRest, vRestN, vN;
+  void main() { vRest = rest; vRestN = restNormal; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const FRAG = `
+  uniform sampler2D front, back; uniform vec3 deep, edge, mainC, helpC; uniform vec4 box; uniform float side, top, dress, crop;
+  varying vec3 vRest, vRestN, vN;
+  float band(float v, float at, float w) { return exp(-pow((v - at) / w, 2.0)); }
+  void main() {
+    vec3 n = normalize(vN); float nz = abs(n.z);
+    vec2 uv = vec2(abs(vRest.x) / box.x, (vRest.y - box.z) / (box.y - box.z));
+    vec3 rn = normalize(vRestN);
+    bool ahead = rn.z > 0.0 || (abs(vRest.x) < 1.25 && vRest.y > 3.3 && vRest.y < 5.6 && vRest.z > .2); // the fold under the chest looks down
+    vec3 m = ahead ? texture2D(front, uv).rgb : texture2D(back, uv).rgb;
+    m.r *= smoothstep(0.06, 0.4, abs(rn.z)); m.gb *= max(smoothstep(0.0, 0.2, abs(rn.z)), ahead ? 1.0 : 0.0);
+    // clothes: shorts for both, a top for her
+    float ax = abs(vRest.x), y = vRest.y;
+    float hem = -1.75 + 0.03 * sin(ax * 5.0), waist = 1.42;
+    float shorts = smoothstep(hem - .015, hem + .015, y) * (1.0 - smoothstep(waist - .015, waist + .015, y)) * (1.0 - step(2.6, ax));
+    float upper = 4.86 + .5 * smoothstep(.55, 1.0, ax) , lower = 3.34;
+    float bra = top * smoothstep(lower - .015, lower + .015, y) * (1.0 - smoothstep(upper - .015, upper + .015, y)) * (1.0 - smoothstep(1.62, 1.64, ax));
+    float strap = top * step(4.8, y) * smoothstep(.78, .80, ax) * (1.0 - smoothstep(1.02, 1.04, ax));
+    float cloth = dress * clamp(max(shorts, max(bra, strap)), 0.0, 1.0);
+    float seam = dress * (max(band(y, hem, .022), max(band(y, waist, .022), .6 * band(y, waist - .26, .014))) * (1.0 - step(2.6, ax))
+      + top * (band(y, lower, .02) + .5 * band(y, lower + .2, .012)) * (1.0 - step(1.62, ax)));
+    float folds = shorts * dress * .05 * pow(.5 + .5 * sin(ax * 13.0 + y * 2.2 + sin(y * 3.0)), 6.0);
+    float inside = side < .5 ? 1.0 - smoothstep(6.0, 6.3, y) : 1.0; // the inside of the mouth stays out
+    float rim = pow(1.0 - nz, 2.6), line = pow(1.0 - nz, 9.0);
+    float relief = m.r * (1.0 - cloth);
+    vec3 c = deep * (.55 + .9 * (1.0 - nz)) + edge * (rim * .95 + relief * .34 + seam * .5 + folds);
+    c += (edge + vec3(.35, .45, .5) * length(edge)) * line * .9;
+    // the lit muscle shows through the clothes, a little weaker
+    float lit = mix(1.0, .8, cloth) * step(.5, side); // the far side does not show its lit muscles: it would confuse front and back
+    c *= 1.0 - .75 * clamp(m.g + m.b, 0.0, 1.0) * lit;
+    c += (mainC * m.g + helpC * m.b) * lit * (.55 + .45 * nz);
+    c *= mix(1.0, smoothstep(1.55, 2.5, y) * (1.0 - smoothstep(2.7, 3.3, ax)) * (1.0 - smoothstep(5.9, 6.3, y)), crop);
+    gl_FragColor = vec4(c * side * inside, 1.0);
+  }`;
+
+window.draw = (data, name = 'blue') => {
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true });
+  renderer.setSize(W * S, H * S, false); renderer.autoClear = false; renderer.setClearColor(0x000000, 1);
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const sheetOf = (list, only) => { const t = new THREE.CanvasTexture(paint(list, only)); t.anisotropy = 8; return t; };
+  const maps = { all: [sheetOf(FRONT), sheetOf(BACK)] };
+  for (const [k, re] of [['chest', /^chest/], ['shoulder', /^shoulder( back)?$/], ['triceps', /^triceps/]]) maps[k] = [sheetOf(FRONT, re), sheetOf(BACK, re)];
+
+  const shape = (positions) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); g.setIndex(data.index); g.computeVertexNormals();
+    return g;
+  };
+  const rest = shape(data.base);
+  const bodies = {};
+  for (const who of ['himFit', 'herFit']) {
+    bodies[who] = shape(data[who]);
+    bodies[who].setAttribute('rest', rest.getAttribute('position')); bodies[who].setAttribute('restNormal', rest.getAttribute('normal'));
+  }
+  // Each body: its far side first, dim (this is what makes it see-through), then its near side.
+  const body = (who, colours, map, dress) => {
+    const p = PALETTES[colours], group = new THREE.Group();
+    const material = (side, amount) => new THREE.ShaderMaterial({
+      vertexShader: VERT, fragmentShader: FRAG, side, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { front: { value: maps[map][0] }, back: { value: maps[map][1] }, deep: { value: p.deep }, edge: { value: p.edge }, mainC: { value: p.main }, helpC: { value: p.help },
+        box: { value: new THREE.Vector4(BOX.x, BOX.top, BOX.bottom, 0) }, side: { value: amount }, top: { value: who === 'herFit' ? 1 : 0 }, dress: { value: dress }, crop: { value: 1 - dress } },
+    });
+    const far = new THREE.Mesh(bodies[who], material(THREE.BackSide, .2)); far.renderOrder = 0;
+    const depth = new THREE.Mesh(bodies[who], new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })); depth.renderOrder = 1; depth.material.transparent = true;
+    const near = new THREE.Mesh(bodies[who], material(THREE.FrontSide, 1)); near.renderOrder = 2;
+    group.add(far, depth, near);
+    return group;
+  };
+  const lowest = (who) => { let y = 99; const a = data[who]; for (let i = 1; i < a.length; i += 3) y = Math.min(y, a[i]); return y; };
+
+  const scene = new THREE.Scene(), step = 11.9;
+  [['himFit', 0], ['himFit', Math.PI], ['herFit', 0], ['herFit', Math.PI]].forEach(([who, turn], k) => {
+    const b = body(who, name, 'all', 1); b.rotation.y = turn; b.position.set((k - 1.5) * step, -lowest(who), 0); scene.add(b);
+  });
+  const half = step * 2 + .5, ratio = H / W, floor = -4.7; // the floor line sits a little above the bottom
+  const camera = new THREE.OrthographicCamera(-half, half, half * 2 * ratio + floor, floor, 1, 200); camera.position.z = 60;
+
+  const target = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: true });
+  const main = new THREE.WebGLRenderTarget(W * S, H * S, { type: THREE.HalfFloatType, samples: 4 }), mirror = target(W, H);
+  renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera);
+  // the small torsos at the top
+  const chip = (map, who, turn, left) => {
+    const s = new THREE.Scene(), b = body(who, 'white', map, 0); b.rotation.y = turn; s.add(b);
+    const cam = new THREE.OrthographicCamera(-3.7, 3.7, 7.25, 1.46, 1, 200); cam.position.z = 60;
+    const w = 200 * S, h = Math.round(w * 5.79 / 7.4), y = (H - 196) * S;
+    main.viewport.set(left * S, y, w, h); main.scissor.set(left * S, y, w, h); main.scissorTest = true;
+    renderer.setRenderTarget(main); renderer.clearDepth(); renderer.render(s, cam);
+    main.viewport.set(0, 0, W * S, H * S); main.scissorTest = false;
+  };
+  chip('chest', 'himFit', 0, 1230); chip('shoulder', 'himFit', 0, 1445); chip('triceps', 'himFit', Math.PI, 1660);
+
+  // screen passes: bloom (three sizes of blur) and the wet floor
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), qs = new THREE.Scene(); quad.frustumCulled = false; qs.add(quad);
+  const pass = (fragment, uniforms, to) => {
+    quad.material = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'varying vec2 u;' + fragment,
+      uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false });
+    renderer.setRenderTarget(to); renderer.clear(); renderer.render(qs, flat);
+  };
+  const BLUR = `uniform sampler2D t; uniform vec2 d; void main(){ vec3 s = vec3(0.); float w = 0.; for (int i = -14; i <= 14; i++) { float k = exp(-float(i * i) / 72.); s += texture2D(t, u + d * float(i)).rgb * k; w += k; } gl_FragColor = vec4(s / w, 1.); }`;
+  const blur = (source, sx, sy, scale) => {
+    const a = target(W / scale, H / scale), b = target(W / scale, H / scale);
+    pass(BLUR, { t: source.texture, d: new THREE.Vector2(sx / W, 0) }, a); pass(BLUR, { t: a.texture, d: new THREE.Vector2(0, sy / H) }, b); return b;
+  };
+  const line = -floor / (half * 2 * ratio);
+  pass(`uniform sampler2D t; uniform float line;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+    void main(){ float dn = line - u.y; if (dn < 0.) { gl_FragColor = vec4(0.,0.,0.,1.); return; }
+      float n = noise(vec2(u.x * 90., u.y * 420.)) - .5, n2 = noise(vec2(u.x * 26., u.y * 150.)) - .5;
+      vec2 p = vec2(u.x + (n * .006 + n2 * .008) * (.3 + dn * 8.), line + dn * 1.35);
+      gl_FragColor = vec4(texture2D(t, p).rgb * (.75 + n * .9) * exp(-dn * 9.), 1.); }`, { t: main.texture, line }, mirror);
+  const wet = blur(mirror, 1.1, 2.2, 2);
+  const b1 = blur(main, .7, .7, 2), b2 = blur(main, 2.2, 2.2, 2), b3 = blur(main, 7, 7, 4);
+  pass(`uniform sampler2D t, b1, b2, b3, wet; uniform float line; uniform vec3 edge;
+    void main(){ vec3 c = texture2D(t, u).rgb + texture2D(b1, u).rgb * .32 + texture2D(b2, u).rgb * .28 + texture2D(b3, u).rgb * .2 + texture2D(wet, u).rgb * .8;
+      float dn = line - u.y; // light on the floor, strongest at the feet
+      float glow = dn > 0. ? exp(-dn * 16.) : exp(dn * 60.); c += edge * .05 * glow * (.35 + 2.5 * dot(texture2D(b3, vec2(u.x, line + .03)).rgb, vec3(.33)));
+      c = 1. - exp(-c * 1.5); gl_FragColor = vec4(pow(c, vec3(1. / 1.5)), 1.); }`,
+    { t: main.texture, b1: b1.texture, b2: b2.texture, b3: b3.texture, wet: wet.texture, line, edge: PALETTES[name].edge }, null);
+  return data.index.length / 3;
+};
+</script>
+</body>
+</html>
