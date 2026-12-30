@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Boneco: imagem parada</title>
+<style>
+  html, body { margin: 0; background: #0d0f13; color: #e9ecf1; font-family: system-ui, sans-serif; }
+  #stage { position: relative; width: 1920px; height: 1000px; }
+  canvas { display: block; }
+  h1 { position: absolute; left: 40px; top: 22px; margin: 0; font-size: 26px; font-weight: 600; }
+  .sub { position: absolute; left: 40px; top: 60px; font-size: 16px; color: #9aa3b2; }
+  .tag { position: absolute; bottom: 26px; width: 480px; text-align: center; font-size: 20px; }
+  .legend { position: absolute; right: 40px; top: 26px; font-size: 16px; line-height: 1.9; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1000"></canvas>
+  <h1>Supino reto</h1>
+  <div class="sub">Rascunho para aprovar o visual. As regiões dos músculos ainda são aproximadas.</div>
+  <div class="legend"><span class="dot" style="background:#e5261f"></span>Principal: peito<br><span class="dot" style="background:#c9705f"></span>Auxiliares: tríceps e ombros</div>
+  <div class="tag" style="left:0">Ele, de frente</div>
+  <div class="tag" style="left:480px">Ele, de costas</div>
+  <div class="tag" style="left:960px">Ela, de frente</div>
+  <div class="tag" style="left:1440px">Ela, de costas</div>
+</div>
+<script type="module">
+import * as THREE from '../../1.0/libs/three.module.js';
+
+window.draw = (data) => {
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setClearColor(0x0d0f13);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  const grey = new THREE.Color(0x9aa0aa), red = new THREE.Color(0xe5261f), soft = new THREE.Color(0xc9705f);
+  const colours = new Float32Array(data.main.length * 3); const c = new THREE.Color();
+  for (let i = 0; i < data.main.length; i++) {
+    c.copy(grey).lerp(soft, Math.min(1, data.help[i]) * 0.85).lerp(red, Math.min(1, data.main[i]));
+    colours.set([c.r, c.g, c.b], i * 3);
+  }
+  const body = (positions) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+    g.setIndex(data.index);
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.05 }));
+  };
+  const scene = new THREE.Scene();
+  const step = 11.2;
+  [['him', 0], ['him', Math.PI], ['her', 0], ['her', Math.PI]].forEach(([who, turn], k) => {
+    const mesh = body(data[who]); mesh.rotation.y = turn; mesh.position.x = (k - 1.5) * step; scene.add(mesh);
+  });
+  scene.add(new THREE.HemisphereLight(0xdfe6f5, 0x1a1c22, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 9, 12); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8fb4ff, 1.6); rim.position.set(-8, 6, -10); scene.add(rim);
+  const half = step * 2 + 0.8;
+  const camera = new THREE.OrthographicCamera(-half, half, half * 1000 / 1920 + 0.4, -half * 1000 / 1920 + 0.4, 1, 200);
+  camera.position.set(0, 0, 60);
+  renderer.render(scene, camera);
+  return renderer.info.render.triangles;
+};
+</script>
+</body>
+</html>
