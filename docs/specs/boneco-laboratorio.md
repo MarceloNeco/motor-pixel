@@ -1,0 +1,36 @@
+# Ficha · Página de laboratório do boneco (girar e tocar nos músculos)
+
+- **Pedido em uma frase:** uma página fora do ar em que o boneco Ele ou Ela gira e a pessoa toca em seis grupos de músculo, com o visual
+  "mistura" (corpo transparente, músculo em calor por dentro, dor em outra cor e outra forma).
+- **Origem:** visual aprovado pelo dono em 30/12/2026, 11h29 ("Sim, usar a mistura"); referência congelada: `laboratorio/corpo/boneco-mistura.png`.
+- **Arquivos desta fatia:** `laboratorio/corpo/` (`index.html`, `figure.js`, `page.js`, `bake.cjs`, `pack.cjs`, `data/`, `muscles.js`,
+  `LEIA-ME.md`), `teste/boneco.test.js`, esta ficha, `docs/STATE.md`. **Nada em `1.0/` muda** e o ramo não é juntado à `main` (a `main` publica).
+- **Não pode quebrar:** os 6 testes do motor e as imagens paradas (`glass.html`, `still.html`).
+- **Quem vê o quê:** só quem recebe o arquivo ou abre o ramo. Página interna, só em português. Nada é guardado nem enviado.
+
+## Os seis grupos
+Peito, ombros, braços, costas, abdômen e pernas. A lista de contornos de cada grupo mora em `GROUPS`, em `muscles.js`. Pescoço, joelho e
+tendão do calcanhar não são grupo (`LOOSE`): aparecem no desenho e não acendem. O glúteo ganha contorno e entra em pernas.
+
+## Desempenho desde o desenho
+Dados do corpo e dos músculos até 700 KB; arquivo único para o celular até 2 MB. Uma malha só, três desenhos por quadro e brilho em
+um quarto do tamanho. **Só desenha quando algo muda.** Se o aparelho ficar lento ao girar, a nitidez baixa sozinha.
+
+## Critérios de aceite
+| # | Dado, quando, então | Teste |
+| --- | --- | --- |
+| CA-1 | Dado um celular de 360 x 640, quando a página abre, então não há erro, nada é pedido fora do próprio endereço, nada passa da tela e todo botão tem nome e pelo menos 44 pontos | `boneco.test.js`, "CA-1" |
+| CA-2 | Quando troca Ele por Ela, então o desenho muda, o botão mostra a escolha, e o que estava aceso e a dor continuam | "CA-2" |
+| CA-3 | Quando arrasta o dedo, então o boneco gira e nenhum músculo muda; os botões de girar e o de frente ou costas também giram | "CA-3" |
+| CA-4 | Quando toca no corpo em cada um dos seis grupos, em Ele e em Ela, então acende só aquele grupo, em laranja ou amarelo; tocar de novo apaga | "CA-4" |
+| CA-5 | Quando usa o botão de cada grupo, então acende o mesmo grupo; se ele está do outro lado, o boneco vira | "CA-5" |
+| CA-6 | Dado o modo Dor, quando toca no corpo ou usa o botão, então aparece a marca rosa com anéis no lugar, sem mexer nos músculos acesos; de novo no mesmo lugar, some | "CA-6" |
+| CA-7 | Dado músculo e dor no mesmo grupo, então as duas cores se distinguem na imagem (a dor tem mais azul que verde; o músculo, mais verde que azul) e a dor tem anéis | "CA-7" |
+| CA-8 | Quando nada muda, então nada é desenhado; com "reduzir movimento", girar e acender são na hora | "CA-8" |
+| CA-9 | Então todo contorno tem grupo ou está na lista dos sem grupo, os dados cabem no peso, e o arquivo único abre sozinho, sem servidor | "CA-9" |
+| CA-10 | Dado um aparelho sem 3D, então a página diz isso em vez de ficar vazia | "CA-10" |
+| CA-11 | Roda liso num celular simples e no tablet Fire | **sem teste** (precisa do aparelho na mão) |
+| CA-12 | Os músculos conferem com um atlas de anatomia | **sem teste** (falta a fonte; hoje são aproximados) |
+
+## Fora desta versão
+Exercício em movimento; força diferente por músculo; aproximar com dois dedos; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
