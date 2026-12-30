@@ -27,7 +27,8 @@ export const FRONT = [
   ['calf edge in', [[1.3, -4.4], [1.48, -4.7], [1.68, -5.5], [1.8, -6.1], [1.62, -5.8], [1.4, -5.1]]],
 ];
 export const BACK = [
-  ['upper back', [[.04, 6.35], [.36, 6.2], [.62, 5.92], [1.1, 5.72], [1.42, 5.56], [1.06, 5.3], [.58, 4.86], [.26, 4.1], [.04, 3.4]]],
+  ['neck back', [[.04, 6.35], [.36, 6.2], [.6, 5.94], [.7, 5.66], [.4, 5.5], [.04, 5.46]]],
+  ['upper back', [[.04, 5.4], [.4, 5.44], [.76, 5.6], [1.1, 5.72], [1.42, 5.56], [1.06, 5.3], [.58, 4.86], [.26, 4.1], [.04, 3.4]]],
   ['shoulder back', [[1.3, 5.44], [1.62, 5.68], [2.0, 5.56], [2.32, 5.2], [2.48, 4.84], [2.36, 4.68], [2.0, 4.94], [1.6, 5.14]], 'help'],
   ['triceps out', [[2.04, 4.86], [2.38, 4.62], [2.74, 4.2], [2.94, 3.84], [2.78, 3.8], [2.5, 4.02], [2.2, 4.44]], 'help'],
   ['triceps in', [[1.72, 4.82], [1.98, 4.82], [2.14, 4.44], [2.44, 4.0], [2.66, 3.7], [2.56, 3.56], [2.2, 3.92], [1.84, 4.4]], 'help'],
@@ -47,16 +48,15 @@ export const BACK = [
 // Where the fibres of a lit muscle run to.
 export const PULL = { chest: [2.2, 5.0], shoulder: [2.6, 4.4], 'shoulder back': [2.6, 4.4], 'triceps out': [3.1, 3.5], 'triceps in': [2.9, 3.3] };
 
-// The six groups a person can light. An outline that belongs to no group is only drawn (LOOSE).
+// The groups a person can light, in the order of their number in data/places-*.png. An outline of no group is only drawn (LOOSE).
 export const GROUPS = {
-  chest: ['chest'],
-  shoulders: ['shoulder', 'shoulder back'],
-  arms: ['biceps', 'triceps out', 'triceps in', 'forearm out', 'forearm in'],
-  back: ['upper back', 'shoulder blade', 'back wing', 'spine', 'side back'],
-  belly: ['abs 1', 'abs 2', 'abs 3', 'abs 4', 'side 1', 'side 2', 'side 3', 'side 4'],
-  legs: ['thigh middle', 'thigh out', 'thigh in', 'shin', 'calf edge out', 'calf edge in', 'glute', 'thigh back out', 'thigh back in', 'calf out', 'calf in'],
+  neck: ['neck', 'neck front', 'neck back'], chest: ['chest'], shoulders: ['shoulder', 'shoulder back'], biceps: ['biceps'], triceps: ['triceps out', 'triceps in'], forearms: ['forearm out', 'forearm in'],
+  belly: ['abs 1', 'abs 2', 'abs 3', 'abs 4'], sides: ['side 4', 'side 1', 'side 2', 'side 3'],
+  backUp: ['upper back', 'shoulder blade'], backSide: ['back wing'], lumbar: ['spine', 'side back'], glutes: ['glute'],
+  thighFront: ['thigh middle', 'thigh out', 'thigh in'], thighBack: ['thigh back in', 'thigh back out'], calves: ['calf in', 'calf out', 'calf edge out', 'calf edge in'], shins: ['shin'],
 };
-export const LOOSE = ['neck', 'neck front', 'knee', 'heel cord'];
+export const LOOSE = ['knee', 'heel cord'];
+export const STEP = 15; // from one group to the next, in the greys of places-*.png
 
 const middle = (points) => points.reduce((s, p) => [s[0] + p[0] / points.length, s[1] + p[1] / points.length], [0, 0]);
 // Without a written target the fibres run to the end of the muscle farthest from its middle.
@@ -119,11 +119,11 @@ export function paint(list, only, heat) {
   return out;
 }
 
-// Which group each place belongs to, as flat greys (40 a step), a little wider than the outline so that its soft edge is covered.
+// Which group each place belongs to, as flat greys (STEP), a little wider than the outline so that its soft edge is covered.
 export function places(list) {
   const out = sheet(), g = out.getContext('2d'), names = Object.keys(GROUPS);
   g.fillStyle = '#000'; g.fillRect(0, 0, out.width, out.height); g.lineJoin = 'round';
-  const step = (name) => (names.findIndex((k) => GROUPS[k].includes(name)) + 1) * 40;
+  const step = (name) => (names.findIndex((k) => GROUPS[k].includes(name)) + 1) * STEP;
   for (const wide of [16, 0]) for (const [name, points] of list) {
     const v = step(name); if (!v) continue;
     g.fillStyle = g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = wide; const path = outline(points);
@@ -149,3 +149,6 @@ export function groupAt(front, x, y, reach = .4) {
   }
   return best;
 }
+
+// The middle of a group in front and behind (null where that side does not show it): of the first outline of its list found there.
+export const middles = (group) => [FRONT, BACK].map((list) => { const name = GROUPS[group].find((n) => list.some((l) => l[0] === n)); return name ? middle(list.find((l) => l[0] === name)[1]) : null; });

@@ -10,8 +10,8 @@ Atualizado em 30/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 - Desde 08/Dez/2026 o motor é mantido pela **conta nova**, no projeto "PIXEL Image Engine". Regras no `AGENTS.md`.
 - **Duas contas (24/Dez/2026):** a conta marceloneco constrói; a Brazino explora (ideias, pesquisa, protótipos em ramo separado).
   A sincronia fica no repositório `MarceloNeco/frentes`: linha "Pixel" do `INDICE.md` e `passagens/pixel.md`.
-- **Laboratório, fora do ar (30/Dez/2026, ramo `claude/project-thread-sdwgey`):** boneco transparente Ele e Ela que gira e acende seis grupos
-  de músculo, com a dor em rosa (`laboratorio/corpo/`, ficha `docs/specs/boneco-laboratorio.md`). Não juntar à `main` sem o "pode".
+- **Laboratório, fora do ar (30/Dez/2026, ramo `claude/project-thread-sdwgey`):** boneco transparente Ele e Ela que gira, tem zoom por parte e quatro lados,
+  acende 16 grupos de músculo e marca a dor em rosa em 43 regiões (cada dedo é uma) (`laboratorio/corpo/`, ficha `docs/specs/boneco-laboratorio.md`). Não juntar à `main` sem o "pode".
 - Quem usa: H-rraaa, Aqua, Mão na Massa e Vruuum! 2.0, no `kids`. Os quatro importam só o Three.js de `1.0/libs/`; nenhum usa os
   módulos do motor ainda.
 

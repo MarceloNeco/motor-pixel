@@ -16,15 +16,17 @@ para aprovar antes de qualquer página ou movimento (30/12/2026). Pesquisa que d
 | `boneco-supino.png` | A imagem mostrada ao dono |
 
 ## A página de laboratório (30/12/2026)
-Ficha: `docs/specs/boneco-laboratorio.md`. Testes: `node --test teste/boneco.test.js`. Girar com o dedo, Ele ou Ela, seis grupos por toque
-ou por botão, e a dor marcada em rosa com anéis.
+Ficha: `docs/specs/boneco-laboratorio.md`. Testes: `node --test teste/boneco.test.js`. Girar com o dedo, Ele ou Ela, 16 grupos de músculo
+por toque ou por botão, zoom por parte ou com dois dedos, quatro lados, e a dor em rosa em 43 regiões (cada dedo da mão e do pé é uma).
 
 | Arquivo | O que é |
 | --- | --- |
 | `index.html`, `page.js` | A tela: botões, dedo e avisos |
 | `figure.js` | O boneco em 3D: desenho, giro, descoberta do músculo tocado |
+| `regions.js` | Nomes das regiões, das partes para chegar perto e da face (na frente, atrás...) |
+| `classify.cjs` | Diz a que região pertence cada ponto do corpo; usado por `bake.cjs`. Divisão por posição, não por atlas |
 | `data/` | Arquivos leves que a página lê, feitos por `bake.cjs`. Nunca editar à mão |
-| `bake.cjs` | `node laboratorio/corpo/bake.cjs /tmp/body.json`. Rodar de novo sempre que `muscles.js` ou o corpo mudar |
+| `bake.cjs` | `node laboratorio/corpo/bake.cjs /tmp/body.json`. Rodar de novo sempre que `muscles.js`, `regions.js`, `classify.cjs` ou o corpo mudar |
 | `pack.cjs` | `node laboratorio/corpo/pack.cjs saida.html`: junta tudo num arquivo só, que abre sem servidor |
 
 ## As imagens paradas

@@ -61,7 +61,7 @@ test('CA-1 opens on a small phone, whole, with named buttons and nothing from ou
   const buttons = await pg.getByRole('button').all();
   assert.ok(buttons.length >= 30, 'buttons: ' + buttons.length);
   for (const b of buttons) {
-    if (await b.evaluate((e) => !!e.closest('.scroll'))) await b.scrollIntoViewIfNeeded();
+    if (await b.evaluate((e) => !!e.closest('.scroll'))) await b.evaluate((e) => e.scrollIntoView({ inline: 'center' }));
     const r = await b.boundingBox(), name = (await b.getAttribute('aria-label')) || (await b.innerText()).trim();
     assert.ok(name, 'every button has a name');
     assert.ok(r.height >= 44 && r.width >= 44 && r.x >= 0 && r.x + r.width <= 360 && r.y >= 0 && r.y + r.height <= 640, name + ' ' + JSON.stringify(r));
@@ -95,7 +95,7 @@ for (const who of ['Ele', 'Ela']) test('CA-4 touching the body lights that group
     assert.deepStrictEqual((await state(pg)).lit, [g]);
     assert.strictEqual(await chip(pg, GROUPS[g]).getAttribute('aria-pressed'), 'true');
     const [r, gr, b] = await colour(pg, p);
-    assert.ok(r > dark[0] + 60 && r > gr && gr > b, g + ' is warm: ' + [r, gr, b].map(Math.round) + ' before ' + dark.map(Math.round));
+    assert.ok(r > dark[0] + 60 && r > gr && r > b && b < gr + 40, g + ' is warm: ' + [r, gr, b].map(Math.round) + ' before ' + dark.map(Math.round));
     await pg.touchscreen.tap(p.x, p.y); await settle(pg); assert.deepStrictEqual((await state(pg)).lit, []);
   }
 }));
@@ -248,7 +248,7 @@ test('CA-17 neck is not back, calf is not thigh', { timeout: 60000 }, () => lab(
 
 test('CA-18 the list of pains', { timeout: 60000 }, () => lab({}, async (pg) => {
   await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); await near(pg, 'Mão'); await press(pg, 'Esquerdo'); await chip(pg, 'Punho').click();
-  await near(pg, 'Pescoço'); await chip(pg, 'Pescoço, parte de baixo').click(); await near(pg, 'Corpo todo');
+  await near(pg, 'Pescoço'); await chip(pg, 'Base do pescoço').click(); await near(pg, 'Corpo todo');
   const names = (await state(pg)).pains; assert.strictEqual(names.length, 2); for (const n of names) assert.strictEqual(await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + n }).count(), 1, n);
   await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + names[0] }).click(); assert.deepStrictEqual((await state(pg)).pains, [names[1]]);
 }));

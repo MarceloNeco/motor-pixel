@@ -22,12 +22,13 @@ function module(code, names) {
 }
 const TYPES = { '.bin': 'application/octet-stream', '.webp': 'image/webp', '.png': 'image/png' };
 const files = Object.fromEntries(fs.readdirSync(path.join(__dirname, 'data')).map((f) => [f, `data:${TYPES[path.extname(f)]};base64,` + fs.readFileSync(path.join(__dirname, 'data', f)).toString('base64')]));
-const names = { 'three.core.js': 'core', 'three.module.js': 'three', 'muscles.js': 'muscles', 'figure.js': 'figure' };
+const names = { 'three.core.js': 'core', 'three.module.js': 'three', 'muscles.js': 'muscles', 'regions.js': 'regions', 'figure.js': 'figure' };
 const page = module(read('page.js').replace(/^const files = .*$/m, 'const files = window.__files;'), names);
 const script = `"use strict";window.__files=${JSON.stringify(files)};
 const core=${module(read(LIBS + 'three.core.js'), names)};
 const three=${module(read(LIBS + 'three.module.js'), names)};
 const muscles=${module(read('muscles.js'), names)};
+const regions=${module(read('regions.js'), names)};
 const figure=${module(read('figure.js'), names)};
 ${page};`.replace(/<\/script/gi, '<\\/script');
 const html = read('index.html').replace('<script type="module" src="page.js"></script>', () => `<script>(()=>{${script}})()</script>`);

@@ -1,5 +1,6 @@
 // Prepares the light files the laboratory page reads: node laboratorio/corpo/bake.cjs <body.json from build.js>
-// data/body.bin: two numbers (points, triangles), then three sets of points (him, her, base; thousandths) and the triangles.
+// data/body.bin: two numbers (points, triangles), then three sets of points (him, her, base; thousandths), the triangles
+// and, for each point, one byte for its region and one for the face of it (numbers of regions.js).
 // data/*.webp: muscle relief and heat, front and back. data/places-*.png: the group of each place (exact greys).
 'use strict';
 const fs = require('fs');
@@ -12,9 +13,11 @@ const OUT = path.join(__dirname, 'data');
   const body = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   fs.mkdirSync(OUT, { recursive: true });
   const points = (a) => Buffer.from(Int16Array.from(a, (x) => Math.round(x * 1000)).buffer);
+  const { REGIONS } = await import(path.join(__dirname, 'regions.js')), three = (a) => Array.from({ length: a.length / 3 }, (_, i) => a.slice(i * 3, i * 3 + 3));
+  const { regions, faces } = require('./classify.cjs')(three(body.base), three(body.normals), body.joints, REGIONS.map((r) => r.id));
   fs.writeFileSync(path.join(OUT, 'body.bin'), Buffer.concat([
     Buffer.from(Uint32Array.of(body.base.length / 3, body.index.length / 3).buffer),
-    points(body.himFit), points(body.herFit), points(body.base), Buffer.from(Uint16Array.from(body.index).buffer)]));
+    points(body.himFit), points(body.herFit), points(body.base), Buffer.from(Uint16Array.from(body.index).buffer), Buffer.from(regions), Buffer.from(faces)]));
   const server = await abrir(), browser = await chromium.launch(), page = await browser.newPage();
   await page.goto(server.base + 'laboratorio/corpo/LEIA-ME.md');
   const files = await page.evaluate(async (address) => {
