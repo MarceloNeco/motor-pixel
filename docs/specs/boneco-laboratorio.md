@@ -32,5 +32,14 @@ um quarto do tamanho. **Só desenha quando algo muda.** Se o aparelho ficar lent
 | CA-11 | Roda liso num celular simples e no tablet Fire | **sem teste** (precisa do aparelho na mão) |
 | CA-12 | Os músculos conferem com um atlas de anatomia | **sem teste** (falta a fonte; hoje são aproximados) |
 
+Guardas que vieram da revisão: a dor posta pelo botão fica sempre à vista, com o corpo virado para qualquer lado (CA-6); dois dedos não
+acendem músculo (CA-4); em aparelho lento a nitidez baixa também com o dedo (CA-8); deitado, o aviso não cobre a cabeça (CA-1).
+
 ## Fora desta versão
 Exercício em movimento; força diferente por músculo; aproximar com dois dedos; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
+
+## Histórico
+- 30/12/2026: ficha e testes vermelhos primeiro; depois a página. Uma revisão independente: "não pode publicar", 7 achados reproduzidos
+  (1 alto, 4 médios, 2 baixos; 3 deles eram testes frouxos), acima do limite de 5 do método. Como todos eram pequenos e da mesma página,
+  foram consertados aqui, cada um com teste vermelho antes ou com o erro plantado que o teste novo pega. Sem segunda rodada de revisão.
+- Medido: dados 556 KB; arquivo único 1,5 MB (0,7 MB comprimido). Fluidez em aparelho real: não medida.

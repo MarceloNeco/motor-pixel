@@ -15,6 +15,19 @@ para aprovar antes de qualquer página ou movimento (30/12/2026). Pesquisa que d
 | `boneco-mistura.png` | A mistura pedida pelo dono (30/12/2026), cor `mix`: corpo transparente, mapa de calor por dentro (laranja a amarelo) e a dor em rosa, com anéis. As dores são um exemplo inventado |
 | `boneco-supino.png` | A imagem mostrada ao dono |
 
+## A página de laboratório (30/12/2026)
+Ficha: `docs/specs/boneco-laboratorio.md`. Testes: `node --test teste/boneco.test.js`. Girar com o dedo, Ele ou Ela, seis grupos por toque
+ou por botão, e a dor marcada em rosa com anéis.
+
+| Arquivo | O que é |
+| --- | --- |
+| `index.html`, `page.js` | A tela: botões, dedo e avisos |
+| `figure.js` | O boneco em 3D: desenho, giro, descoberta do músculo tocado |
+| `data/` | Arquivos leves que a página lê, feitos por `bake.cjs`. Nunca editar à mão |
+| `bake.cjs` | `node laboratorio/corpo/bake.cjs /tmp/body.json`. Rodar de novo sempre que `muscles.js` ou o corpo mudar |
+| `pack.cjs` | `node laboratorio/corpo/pack.cjs saida.html`: junta tudo num arquivo só, que abre sem servidor |
+
+## As imagens paradas
 Como refazer:
 1. Baixe `src/mpfb/data` do repositório `makehumancommunity/mpfb2` (só as pastas `3dobjs` e `targets/macrodetails`).
 2. `node laboratorio/corpo/build.js <pasta data> /tmp/body.json`
@@ -29,5 +42,4 @@ as imagens não entram neste repositório. O brilho em volta e o reflexo são pa
 - Ele e Ela são a **mesma malha** (13.380 pontos, 26.756 triângulos) com duas formas. A marcação dos músculos é uma só e serve aos dois.
 - As regiões dos músculos são **aproximadas por conta**, não pintadas contra um atlas de anatomia. Não usar como estão.
 - O corpo foi deixado neutro (detalhes do peito e da virilha alisados). No corpo feminino o alisamento deixa uma área chata visível de perto.
-- Sem ficha em `docs/specs/` ainda: a ficha entra com a página de laboratório, depois da aprovação do visual.
 - Não medido em tablet nem em celular. A malha ainda não foi enxugada.

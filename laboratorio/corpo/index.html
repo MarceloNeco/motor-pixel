@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Boneco de músculos · laboratório</title>
+<meta name="claude:search" content="Interactive 3D see-through human body, male or female, on a black ground. Turn it with a finger, touch six muscle groups (chest, shoulders, arms, back, belly, legs) to light them in orange, and mark where it hurts with pink rings. A laboratory draft with approximate muscles, in Portuguese; a body map or anatomy figure.">
 <link rel="icon" href="data:,">
 <style>
   * { box-sizing: border-box; }
@@ -19,7 +20,7 @@
   #stage { position: relative; min-height: 0; }
   canvas { position: absolute; left: 0; top: 26px; width: 100%; height: calc(100% - 26px); display: block; touch-action: none; cursor: grab; }
   .turn { position: absolute; bottom: 8px; width: 48px; height: 48px; font-size: 22px; background: #0a1124cc; } #left { left: 10px; } #right { right: 10px; }
-  #say { position: absolute; top: 4px; left: 12px; right: 12px; margin: 0; text-align: center; font-size: 14px; color: #c6d4ee; pointer-events: none; }
+  #say { position: absolute; top: 4px; left: 12px; right: 12px; margin: 0; text-align: center; font-size: 14px; white-space: nowrap; color: #c6d4ee; pointer-events: none; }
   #sorry { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; background: #000; } #sorry[hidden] { display: none; }
   #tools { padding: 6px 12px 10px; display: grid; gap: 6px; }
   .row { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 6px; } .row button { font-size: 14px; padding: 0 4px; }

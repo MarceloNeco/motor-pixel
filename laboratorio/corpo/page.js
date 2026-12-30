@@ -44,7 +44,8 @@ createFigure(canvas, files, { calm: () => less.matches }).then((figure) => {
 
   // one finger: a short touch chooses, a drag turns
   let finger = null;
-  canvas.addEventListener('pointerdown', (e) => { if (finger || e.button > 0) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, turned: false }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => { if (finger) { finger.turned = true; return; } if (e.button > 0) return; // a second finger is not a touch on a muscle
+    finger = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, turned: false }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (!finger || e.pointerId !== finger.id) return;
     if (!finger.turned && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 9) return;
@@ -55,10 +56,10 @@ createFigure(canvas, files, { calm: () => less.matches }).then((figure) => {
     const box = canvas.getBoundingClientRect(), hit = figure.pick(e.clientX - box.left, e.clientY - box.top); if (!hit) return;
     if (hit.group) change(hit.group, hit.vertex); else say('Esta parte ainda não acende');
   });
-  canvas.addEventListener('pointercancel', () => { finger = null; });
+  for (const gone of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(gone, (e) => { if (finger && e.pointerId === finger.id) finger = null; });
 
-  change('chest'); say('Toque num músculo ou arraste para girar');
+  change('chest'); say('Toque num músculo ou arraste');
   document.body.classList.add('ready');
   const place = (p) => { const r = canvas.getBoundingClientRect(); return p && { x: p.x + r.left, y: p.y + r.top }; };
   window.__lab = { state: () => ({ ...figure.state(), ready: figure.state().frames > 0 }), spot: (g) => place(figure.spot(g)) }; // for the tests
-}).catch((e) => { document.body.classList.add('without'); $('sorry').hidden = false; console.warn(e.message); });
+}).catch((e) => { document.body.classList.add('without'); if (!/webgl/i.test(e.message)) $('sorry').textContent = 'Não consegui carregar o boneco. Confira a internet e abra de novo.'; $('sorry').hidden = false; console.warn(e.message); });

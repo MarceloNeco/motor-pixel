@@ -64,7 +64,7 @@ async function bytes(address) {
 }
 
 // files: address of each file of data/ by name. calm(): true when the person asked for less motion.
-export async function createFigure(canvas, files, { calm, onRest = () => {} }) {
+export async function createFigure(canvas, files, { calm }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: 'low-power' });
   renderer.autoClear = false; renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
@@ -121,7 +121,7 @@ export async function createFigure(canvas, files, { calm, onRest = () => {} }) {
     renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     const W = Math.round(w * ratio), H = Math.round(h * ratio); whole.setSize(W, H); for (const t of [a, b]) t.setSize(Math.ceil(W / 4), Math.ceil(H / 4));
     // the whole body fits, with a strip of floor below, whatever it is turned to
-    const tall = height + 2.1, wide = 11, t = Math.tan(camera.fov * Math.PI / 360);
+    const tall = height + 2.1, wide = 12.2, t = Math.tan(camera.fov * Math.PI / 360);
     camera.aspect = w / h; camera.position.set(0, tall / 2 - 1.8, Math.max(tall / 2 / t, wide / 2 / t / camera.aspect) + 2); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
   function place() {
@@ -149,12 +149,15 @@ export async function createFigure(canvas, files, { calm, onRest = () => {} }) {
   function jump() { yaw = aim; for (let k = 1; k < 7; k++) glow[k] = target(k); }
   function frame(now) {
     asked = 0; const dt = before ? Math.min(.05, (now - before) / 1000) : 1 / 60;
-    if (before) { slow.push(now - before); if (slow.length === 12) { if (slow.reduce((s, v) => s + v) / 12 > 45 && ratio > 1) { ratio = Math.max(1, ratio - .5); size(); } slow = []; } }
     before = now;
     yaw += (aim - yaw) * (1 - Math.exp(-dt * 9)); if (Math.abs(aim - yaw) < .002) yaw = aim;
     for (let k = 1; k < 7; k++) { const t = target(k), step = dt / .28; glow[k] = Math.abs(t - glow[k]) <= step ? t : glow[k] + Math.sign(t - glow[k]) * step; }
     paint();
-    if (moving()) wake(); else { before = 0; slow = []; onRest(); }
+    requestAnimationFrame((then) => { // how long this picture took: measured one by one, so that a slow finger does not count
+      slow.push(then - now); if (slow.length < 12) return;
+      if (slow.reduce((s, v) => s + v) / 12 > 45 && ratio > 1) { ratio = Math.max(1, ratio - .5); size(); wake(); } slow = [];
+    });
+    if (moving()) wake(); else before = 0;
   }
   // nothing is drawn unless something changed
   function wake() { if (calm()) jump(); if (!asked && !document.hidden) asked = requestAnimationFrame(frame); }
@@ -178,6 +181,13 @@ export async function createFigure(canvas, files, { calm, onRest = () => {} }) {
     for (let i = 0; i < points; i++) if ((restNormal.getZ(i) > .3) === front && Math.abs(restNormal.getZ(i)) > .3) { const d = Math.hypot(Math.abs(rest.getX(i)) - px, rest.getY(i) - py); if (d < .7) list.push([d, i]); }
     return list.sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   }
+  // a point of the group that can really be seen once the body has turned: nothing in front of it and not on the edge
+  function inSight(group) {
+    const now = yaw, at = PLACES[group].filter(Boolean), list = [], normal = shapes[who].getAttribute('normal'); yaw = aim; place();
+    for (let i = 0; i < points; i++) if (normal.getZ(i) * Math.cos(aim) - normal.getX(i) * Math.sin(aim) > .75) { const d = Math.min(...at.map(([x, y]) => Math.hypot(Math.abs(rest.getX(i)) - x, rest.getY(i) - y))); if (d < .8) list.push([d, i]); }
+    const seen = list.sort((p, q) => p[0] - q[0]).slice(0, 40).find(([, i]) => { const p = project(i), hit = pick(p.x, p.y); return hit && hit.group === group && hit.vertex === i; });
+    yaw = now; place(); return seen && seen[1];
+  }
   const project = (i) => { const p = v3.fromBufferAttribute(shapes[who].getAttribute('position'), i).clone(); doll.localToWorld(p); p.project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; };
 
   size(); wake();
@@ -194,10 +204,13 @@ export async function createFigure(canvas, files, { calm, onRest = () => {} }) {
     sees, pick,
     light(group, on) { if (on) lit.add(group); else lit.delete(group); wake(); },
     // vertex: where it hurts; without it, the middle of the group
-    hurt(group, on, vertex) { if (on) pain.set(group, vertex === undefined ? around(group)[0] : vertex); else pain.delete(group); wake(); },
+    hurt(group, on, vertex) {
+      if (on && vertex === undefined) { vertex = inSight(group); if (vertex === undefined) { this.face(group === 'back'); vertex = inSight(group) ?? around(group)[0]; } }
+      if (on) pain.set(group, vertex); else pain.delete(group); wake();
+    },
     near(group, vertex) { const at = shapes[who].getAttribute('position'), p = pain.get(group); return p !== undefined && new THREE.Vector3().fromBufferAttribute(at, p).distanceTo(new THREE.Vector3().fromBufferAttribute(at, vertex)) < PAIN * 1.1; },
     spot(group) { place(); for (const i of around(group)) { const p = project(i), hit = pick(p.x, p.y); if (hit && hit.group === group && hit.vertex === i) return p; } return null; },
-    state: () => ({ who, yaw, back: Math.cos(aim) < 0, lit: NAMES.filter((g) => lit.has(g)), pain: NAMES.filter((g) => pain.has(g)), frames, resting: !asked && !moving(), ratio, triangles }),
+    state: () => ({ who, yaw, back: Math.cos(aim) < 0, lit: NAMES.filter((g) => lit.has(g)), pain: NAMES.filter((g) => pain.has(g)), glow: Object.fromEntries(NAMES.map((g, k) => [g, glow[k + 1]])), frames, resting: !asked && !moving(), ratio, triangles }),
     dispose() {
       if (asked) cancelAnimationFrame(asked); watch.disconnect(); document.removeEventListener('visibilitychange', awake); canvas.removeEventListener('webglcontextrestored', awake);
       for (const x of [base, ...Object.values(shapes), ...layers.map((l) => l.material), soft, last, quad.geometry, whole, a, b, reliefF, reliefB, heatF, heatB, placeF, placeB, renderer]) x.dispose();
