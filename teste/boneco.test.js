@@ -234,7 +234,8 @@ test('CA-16 pinch and buttons come closer and go back', { timeout: 120000 }, () 
   await two('touchStart', 20); for (const d of [30, 45, 60]) await two('touchMove', d); await two('touchEnd', null); await settle(pg);
   let s = await state(pg); assert.ok(s.zoom > 2 && s.zoom < 4, 'pinch: ' + s.zoom); assert.deepStrictEqual(s.lit, []);
   await press(pg, 'Aproximar'); await settle(pg); assert.ok((await state(pg)).zoom > s.zoom + .3);
-  for (let k = 0; k < 6; k++) await press(pg, 'Afastar'); await settle(pg); s = await state(pg); assert.strictEqual(s.zoom, 1); assert.strictEqual(s.part, 'all');
+  await near(pg, 'Mão'); await settle(pg); assert.strictEqual((await state(pg)).part, 'hand');
+  for (let k = 0; k < 9; k++) await press(pg, 'Afastar'); await settle(pg); s = await state(pg); assert.strictEqual(s.zoom, 1); assert.strictEqual(s.part, 'all');
 }));
 
 test('CA-17 neck is not back, calf is not thigh', { timeout: 60000 }, () => lab({}, async (pg) => {
@@ -251,4 +252,26 @@ test('CA-18 the list of pains', { timeout: 60000 }, () => lab({}, async (pg) => 
   await near(pg, 'Pescoço'); await chip(pg, 'Base do pescoço').click(); await near(pg, 'Corpo todo');
   const names = (await state(pg)).pains; assert.strictEqual(names.length, 2); for (const n of names) assert.strictEqual(await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + n }).count(), 1, n);
   await pg.locator('#chips').getByRole('button', { name: 'Tirar a dor: ' + names[0] }).click(); assert.deepStrictEqual((await state(pg)).pains, [names[1]]);
+}));
+
+test('CA-14 every muscle offered in a part can be seen there', { timeout: 120000 }, () => lab({}, async (pg) => {
+  const { PARTS } = await import(path.join(LAB, 'regions.js'));
+  for (const part of PARTS.slice(1)) for (const g of part.muscles) {
+    await near(pg, 'Corpo todo'); await press(pg, 'Apagar tudo'); await near(pg, part.name); await chip(pg, GROUPS[g]).click(); await settle(pg);
+    const n = await look(pg, (d) => { let c = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] && d[i + 2] < 90) c++; return c; }); assert.ok(n > 2500, `${part.name}, ${g}: ${n} warm points`);
+  }
+}));
+
+test('CA-16 the closeness chosen by the person stays when the phone turns', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await near(pg, 'Mão'); await press(pg, 'Aproximar'); await settle(pg); const z = (await state(pg)).zoom;
+  await pg.setViewportSize({ width: 640, height: 360 }); await pg.waitForTimeout(400); await settle(pg); assert.strictEqual((await state(pg)).zoom, z);
+}));
+
+test('CA-1 on a tall phone the list of muscles shows that it goes on', { timeout: 60000 }, () => lab({ viewport: { width: 412, height: 915 } }, async (pg) => {
+  const cut = await pg.locator('#chips').evaluate((e) => { const b = e.getBoundingClientRect(); return [...e.children].some((c) => { const r = c.getBoundingClientRect(); return r.top < b.bottom - 12 && r.bottom > b.bottom + 6; }); });
+  assert.ok(cut, 'a row is seen in part');
+}));
+
+test('CA-1 on the narrowest phone every button of a part fits', { timeout: 60000 }, () => lab({ viewport: { width: 320, height: 568 } }, async (pg) => {
+  await near(pg, 'Mão'); const b = await pg.locator('#clear').boundingBox(); assert.ok(b.x + b.width <= 320, b.x + b.width);
 }));
