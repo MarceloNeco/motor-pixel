@@ -285,9 +285,10 @@ test('CA-19 he and she have different proportions, not only another size', () =>
     return { shoulder: slice(4.6, 5.5, 2.3, 0), waist: Math.min(...slices(1.2, 3, .25, 1.7)), hip: Math.max(...slices(-1.2, 1, .25, 2.4)), neck: Math.min(...slices(5.5, 6.2, .3, 1)), chest: slice(3.6, 4.7, 1.2, 2) };
   };
   const him = size(0), her = size(1), told = JSON.stringify([him, her]);
-  assert.ok(him.shoulder / him.hip >= 1.4 && her.shoulder / her.hip <= 1.25, 'shoulder and hip ' + told);
-  assert.ok(her.waist / her.hip <= .6 && him.waist / him.hip >= .64, 'waist ' + told);
+  assert.ok(him.shoulder / him.hip >= 1.35 && her.shoulder / her.hip <= 1.22, 'shoulder and hip ' + told);
+  assert.ok(her.waist / her.hip <= .59 && him.waist / him.hip >= .64, 'waist ' + told);
   assert.ok(her.neck <= him.neck * .8, 'neck ' + told); assert.ok(her.chest > him.chest, 'chest ' + told);
+  assert.strictEqual(require('crypto').createHash('sha256').update(raw.subarray(8, 8 + n * 6)).digest('hex').slice(0, 16), 'b94e673ca30e3e78', 'his body is the one the owner approved');
 });
 
 // the outline of the body in a grid of 100 rows, whatever its size on the screen: for each row, its first and last bright point, from the middle of the head
@@ -303,18 +304,45 @@ test('CA-20 the outline of the two is not the same', { timeout: 60000 }, () => l
   for (const [view, from, to] of [['De frente', 12, 55], ['Lado direito', 12, 55]]) {
     await press(pg, view); const two = []; for (const who of ['Ele', 'Ela']) { await press(pg, who); two.push(await look(pg, outline)); }
     let both = 0, any = 0; for (let k = from; k < to; k++) { const [a, b] = [two[0][k], two[1][k]]; both += Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])); any += Math.max(a[1], b[1]) - Math.min(a[0], b[0]); }
-    assert.ok(both / any <= .8, `${view}: ${(both / any).toFixed(3)} in common`);
+    assert.ok(both / any <= .88, `${view}: ${(both / any).toFixed(3)} in common`);
   }
 }));
 
-test('CA-21 both have hair, not the same, and a touch on it finds the head', { timeout: 60000 }, () => lab({}, async (pg) => {
+test('CA-21 she has her hair tied, he has none, and a touch on it finds the head', { timeout: 60000 }, () => lab({}, async (pg) => {
   await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); const deep = [];
   for (const who of ['Ele', 'Ela']) {
     await press(pg, who); await near(pg, 'Cabeça'); await press(pg, 'Direito'); await press(pg, 'Lado direito'); await settle(pg);
     const p = await where(pg, 'skull', 'right'), q = await where(pg, 'jaw', 'right'), sum = (c) => c[0] + c[1] + c[2], hair = sum(await colour(pg, p, 9)), skin = sum(await colour(pg, q, 9));
-    assert.ok(hair > skin * 1.3, `${who}: hair ${hair}, skin ${skin}`);
+    assert.strictEqual(hair > skin * 1.3, who === 'Ela', `${who}: hair ${hair}, skin ${skin}`);
     await pg.touchscreen.tap(p.x, p.y); const s = await state(pg); assert.strictEqual(s.pains.length, 1); assert.match(s.pains[0], /^Cabeça/); await press(pg, 'Apagar tudo');
     deep.push(await look(pg, (d, w, h) => { let a = w, b = 0; for (let y = Math.round(h * .1); y < h * .45; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 2] > 110) { a = Math.min(a, x); b = Math.max(b, x); } return b - a; }));
   }
   assert.ok(deep[1] > deep[0] * 1.12, 'the bun is seen from the side: ' + deep);
+}));
+
+const fingers = async (pg) => { const cdp = await pg.context().newCDPSession(pg); return (type, ...list) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: list.map(([x, y], id) => ({ x, y, id })) }); };
+// moves one finger in small steps; rest: how long it stays still before it leaves
+const swipe = async (pg, touch, [x, y], [dx, dy], rest = 200) => { await touch('touchStart', [x, y]); for (let k = 1; k <= 10; k++) { await touch('touchMove', [x + dx * k / 10, y + dy * k / 10]); await pg.waitForTimeout(12); } const held = await state(pg); if (rest) await pg.waitForTimeout(rest); await touch('touchEnd'); return held; };
+test('CA-22 one finger turns or leans, slower from close, and stops softly', { timeout: 90000 }, async () => {
+  await lab({}, async (pg) => {
+    const touch = await fingers(pg); let a = await state(pg), b = await swipe(pg, touch, [130, 250], [100, 22]); const far = b.yaw - a.yaw;
+    assert.ok(far > .6 && far < 1.6, 'turns ' + far); assert.strictEqual(b.pitch, 0, 'a crooked finger does not lean the body');
+    await press(pg, 'De frente'); await settle(pg); a = await state(pg); b = await swipe(pg, touch, [180, 200], [15, 80]);
+    assert.strictEqual(b.yaw, a.yaw, 'leaning does not turn'); assert.ok(b.pitch > .2, 'leans ' + b.pitch); await settle(pg); assert.strictEqual((await state(pg)).pitch, 0, 'the whole body stands straight again');
+    await near(pg, 'Mão'); await settle(pg); a = await state(pg); b = await swipe(pg, touch, [130, 250], [100, 0]); assert.ok(b.yaw - a.yaw > .1 && b.yaw - a.yaw < far / 2, 'slower from close: ' + (b.yaw - a.yaw));
+    a = await state(pg); await swipe(pg, touch, [180, 200], [0, 60]); await settle(pg); b = await state(pg); assert.ok(b.pitch > .05, 'from close it stays leaned');
+    await press(pg, 'De frente'); await settle(pg); a = await swipe(pg, touch, [130, 250], [100, 0], 0); await settle(pg); assert.ok(Math.abs((await state(pg)).yaw - a.yaw) < .02, 'less motion: no sliding');
+  });
+  await lab({ reducedMotion: 'no-preference' }, async (pg) => {
+    const touch = await fingers(pg); let a = await swipe(pg, touch, [130, 250], [100, 0], 0); await settle(pg); let b = await state(pg); assert.ok(b.yaw - a.yaw > .1 && b.yaw - a.yaw < 1.6, 'slides on: ' + (b.yaw - a.yaw));
+    a = await swipe(pg, touch, [130, 250], [100, 0], 300); await settle(pg); b = await state(pg); assert.ok(Math.abs(b.yaw - a.yaw) < .02, 'a finger that rested first does not throw the body: ' + (b.yaw - a.yaw));
+  });
+});
+
+test('CA-23 two fingers: closer to the place between them, and the finger left does nothing', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'De costas'); await settle(pg); const p = await spot(pg, 'calves'), touch = await fingers(pg);
+  await touch('touchStart', [p.x - 20, p.y], [p.x + 20, p.y]); for (const d of [25, 30, 40, 50, 60]) await touch('touchMove', [p.x - d, p.y], [p.x + d, p.y]); await settle(pg);
+  const q = await spot(pg, 'calves'), a = await state(pg); assert.ok(a.zoom > 2.4, a.zoom); assert.ok(q && Math.hypot(q.x - p.x, q.y - p.y) < 14, 'the calf stays between the fingers: ' + JSON.stringify([p, q]));
+  await touch('touchEnd', [p.x - 60, p.y]); for (const d of [40, 20, 0]) await touch('touchMove', [p.x - d, p.y]); await touch('touchEnd'); await settle(pg);
+  const b = await state(pg); assert.deepStrictEqual([b.yaw, b.pitch, b.zoom, b.lit], [a.yaw, a.pitch, a.zoom, a.lit]);
 }));

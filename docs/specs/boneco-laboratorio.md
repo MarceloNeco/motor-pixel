@@ -57,19 +57,24 @@ Os pés, a panturrilha [...] as regiões menores [...] de frente, de costas e de
 O CA-4, o CA-5 e o CA-6 passam a valer para os 16 grupos e para as regiões.
 
 ## Terceira fatia (30/12/2026): Ele e Ela são dois corpos
-**Pedido do dono (30/12/2026, 22h30):** "O homem e a mulher tá igual, só muda o tamanho, ridículo."
+**Pedido do dono (30/12/2026, 22h30):** "O homem e a mulher tá igual, só muda o tamanho, ridículo." E, em seguida:
+"o detalhe de você conseguir dar zoom, etc, isso tá legal. [...] a navegação e você girar e tal ainda tá meio esquisita, mas o masculino tá muito bom".
 **Causa medida:** Ela era feita do corpo feminino mais musculoso da malha, com o treino por cima: ombro 1,28 vez o quadril, contra 1,36 dele, e cintura
-igual (0,63 e 0,65 do quadril). A malha continua a mesma (um toque vale para os dois), mas cada um ganha estrutura própria.
+igual (0,63 e 0,65 do quadril). A malha continua a mesma (um toque vale para os dois), mas Ela ganha estrutura própria.
 
-- **Ele:** ombro largo, tronco em V, pescoço grosso, queixo e mãos maiores, cabelo curto. **Ela:** ombro estreito, busto, cintura marcada, quadril
-  largo, pescoço fino, rosto oval, mãos menores, cabelo preso num coque (o pescoço fica à vista) e desenho dos músculos mais suave quando apagados.
+- **Ele não muda** (aprovado). **Ela:** ombro estreito, busto, cintura marcada, quadril
+  largo, pescoço fino, rosto oval, mãos menores, cabelo preso num coque alto (o pescoço fica à vista) e desenho dos músculos mais suave quando apagados.
 - **Arquivos:** `build.js`, `data/`, `figure.js`, `hair.js` (novo), `pack.cjs`, testes. O cabelo é só desenho: o toque atravessa e acha a cabeça.
+- **Navegar:** o que estava esquisito, achado no código (ele não detalhou): de perto o corpo girava tão rápido quanto de longe; o dedo um pouco torto
+  inclinava o corpo e ele ficava torto; parava seco; depois dos dois dedos, o que sobrava continuava girando; o zoom ia para o meio, não para os dedos.
 
 | # | Dado, quando, então | Teste |
 | --- | --- | --- |
-| CA-19 | Então, na mesma altura, os corpos têm proporções diferentes: ombro ÷ quadril dele ≥ 1,4 e dela ≤ 1,25; cintura ÷ quadril dela ≤ 0,6 e dele ≥ 0,64; o pescoço dela tem no máximo 0,8 do dele; o peito dela tem mais fundo | "CA-19" |
-| CA-20 | Quando se troca Ele por Ela, então a silhueta na mesma altura muda de frente e de lado: o que os dois têm em comum é no máximo 80% do total | "CA-20" |
-| CA-21 | Então os dois têm cabelo, diferente um do outro, e tocar no cabelo marca a cabeça | "CA-21" |
+| CA-19 | Então, na mesma altura, os corpos têm proporções diferentes: ombro ÷ quadril dele ≥ 1,35 e dela ≤ 1,22; cintura ÷ quadril dela ≤ 0,59 e dele ≥ 0,64; o pescoço dela tem no máximo 0,8 do dele; o peito dela tem mais fundo; o corpo dele é, ponto a ponto, o aprovado | "CA-19" |
+| CA-20 | Quando se troca Ele por Ela, então a silhueta na mesma altura muda de frente e de lado: o que os dois têm em comum é no máximo 88% do total (era 94%) | "CA-20" |
+| CA-21 | Então Ela tem cabelo preso, Ele continua sem, e tocar no cabelo marca a cabeça | "CA-21" |
+| CA-22 | Quando arrasta um dedo, então: para o lado só gira e para cima ou para baixo só inclina; de perto gira mais devagar; ao soltar em movimento, desliza e para macio (menos movimento: para na hora); no corpo todo, a inclinação volta ao prumo ao soltar | "CA-22" |
+| CA-23 | Quando abre dois dedos, então o lugar que está entre eles continua entre eles; e o dedo que sobra na tela não gira nada | "CA-23" |
 
 ## Fora desta versão
 Exercício em movimento; força diferente por músculo; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
