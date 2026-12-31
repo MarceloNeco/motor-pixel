@@ -347,3 +347,35 @@ test('CA-23 two fingers: closer to the place between them, and the finger left d
   for (const d of [40, 20, 0]) await touch('touchMove', [p.x - d, p.y]); await touch('touchEnd'); await settle(pg);
   const b = await state(pg); assert.deepStrictEqual([b.yaw, b.pitch, b.zoom, b.lit], [a.yaw, a.pitch, a.zoom, a.lit]);
 }));
+
+test('CA-22 the whole body stands straight again also after a second finger or a cut touch', { timeout: 60000 }, () => lab({}, async (pg) => {
+  const cdp = await pg.context().newCDPSession(pg), touch = (type, ...list) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: list.map(([x, y], id) => ({ x, y, id })) });
+  for (const how of ['touchCancel', 'second']) {
+    await touch('touchStart', [180, 200]); for (const y of [230, 260, 300]) await touch('touchMove', [180, y]); assert.ok((await state(pg)).pitch > .2);
+    if (how === 'second') { await touch('touchMove', [180, 300], [240, 300]); await touch('touchEnd'); } else await touch('touchCancel');
+    await settle(pg); assert.strictEqual((await state(pg)).pitch, 0, how);
+  }
+}));
+
+test('CA-22 a touch stops the sliding and chooses nothing; it does not cut a turn asked by button', { timeout: 60000 }, () => lab({ reducedMotion: 'no-preference' }, async (pg) => {
+  await press(pg, 'Apagar tudo'); const touch = await fingers(pg);
+  await pg.evaluate(() => { document.querySelector('[data-yaw="2"]').click(); }); await touch('touchStart', [20, 120]); await touch('touchEnd'); await settle(pg); assert.ok(Math.cos((await state(pg)).yaw) < -.999, 'the turn goes to its end');
+  await swipe(pg, touch, [100, 250], [160, 0], 0); await touch('touchStart', [180, 200]); await touch('touchEnd'); await settle(pg); assert.deepStrictEqual((await state(pg)).lit, []);
+  await touch('touchStart', [180, 200]); await touch('touchEnd'); await settle(pg); assert.strictEqual((await state(pg)).lit.length, 1, 'the next touch chooses');
+}));
+
+test('CA-21 a touch on the bun is a touch on the head; the pain under the hair is as clear as his', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); const seen = [];
+  for (const who of ['Ele', 'Ela']) {
+    await press(pg, who); await near(pg, 'Cabeça'); await press(pg, 'De costas'); await settle(pg); const p = await where(pg, 'skull', 'right');
+    await pg.touchscreen.tap(p.x, p.y); await settle(pg); seen.push(await look(pg, pinks) / (await state(pg)).zoom ** 2); await press(pg, 'Apagar tudo');
+  }
+  assert.ok(seen[1] > seen[0] * .6, 'pink points: ' + seen);
+  const y = await look(pg, (d, w, h) => { for (let k = 0; k < h; k++) if (d[(k * w + (w >> 1)) * 4 + 2] > 110) return k; }), box = await pg.locator('canvas').boundingBox();
+  await pg.touchscreen.tap(box.x + box.width / 2, box.y + y + 12); assert.match((await state(pg)).pains[0] || 'nothing', /^Cabeça/);
+}));
+
+test('CA-14 the button of the head marks the skull, not the ear', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); await near(pg, 'Cabeça'); await press(pg, 'De frente'); await chip(pg, 'Cabeça').click(); await settle(pg);
+  const ear = await pg.evaluate(() => window.__lab.painFrom("ear", "right")); assert.ok(ear > .5, 'distance from the ear: ' + ear);
+}));
