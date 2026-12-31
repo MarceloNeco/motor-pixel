@@ -11,16 +11,17 @@ function depthAt(x, y, z, nape) {
 const s = { nape: 6.5, thick: .08, top: .07, from: [0, 8.42, -.12], lines: 46, bun: .5 };
 
 const VERT = `
-  attribute float inside, strand; attribute vec3 rest; varying vec3 vRest; varying float vIn, vStrand; varying vec3 vN, vEye;
-  void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vIn = inside; vRest = rest; vStrand = strand; vN = normalMatrix * normal; vEye = -p.xyz; gl_Position = projectionMatrix * p; }`;
+  attribute float inside, strand; attribute vec3 rest; varying vec3 vRest; varying float vIn, vStrand; varying vec3 vN, vEye, vAt;
+  void main() { vAt = position; vec4 p = modelViewMatrix * vec4(position, 1.0); vIn = inside; vRest = rest; vStrand = strand; vN = normalMatrix * normal; vEye = -p.xyz; gl_Position = projectionMatrix * p; }`;
 const FRAG = `
-  uniform vec3 edge; varying vec3 vRest; varying float vIn, vStrand; varying vec3 vN, vEye;
+  uniform vec3 edge; uniform vec4 pain[12]; varying vec3 vRest; varying float vIn, vStrand; varying vec3 vN, vEye, vAt;
   void main() {
     float nz = abs(dot(normalize(vN), normalize(vEye))), x = abs(vRest.x), y = vRest.y, z = vRest.z;
     // the same line as depthAt, worked out at each point of the screen, or the edge would follow the triangles; and a round space for the ear
     float front = clamp((z - .35) / 1.05, 0.0, 1.0), back = clamp((.35 - z) / .6, 0.0, 1.0), d = y - (7.38 + .72 * front * front + .16 * exp(-pow((x - .5) / .14, 2.0)) * front - ${(7.38 - 6.5).toFixed(2)} * back);
     if (x > .5) d = min(d, (length(vec2((z - .34) / .24, (y - 7.12) / .4)) - 1.0) * .3);
     float on = vIn > 5.0 ? 1.0 : smoothstep(.0, .07, d);
+    for (int i = 0; i < 12; i++) if (pain[i].w > 0.0) on *= .12 + .88 * smoothstep(pain[i].w, pain[i].w * 1.25, distance(vAt, pain[i].xyz)); // the pain shows through
     float hair = pow(.5 + .5 * sin(vStrand), 3.0) * .6 + pow(.5 + .5 * sin(vStrand * 2.7 + 1.0), 6.0) * .4;
     gl_FragColor = vec4((edge * (.16 + hair * .5 + pow(1.0 - nz, 2.2) * .8) + vec3(.02, .05, .08) * hair) * on, 0.0);
   }`;

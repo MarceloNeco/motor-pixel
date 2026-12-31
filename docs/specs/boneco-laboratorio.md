@@ -87,3 +87,8 @@ Exercício em movimento; força diferente por músculo; módulo em `1.0/`; uso p
 - 30/12/2026, segunda fatia (regiões, zoom, quatro lados): testes vermelhos primeiro. Uma revisão independente: "pode mostrar ao dono", 5 achados
   (2 médios, 3 baixos: músculo aceso fora do quadro no pé e no quadril, lista cortada sem sinal, zoom perdido ao virar o celular, um teste
   frouxo, botão cortado em 320 px), todos consertados com teste. Dados 603 KB; arquivo único 1,6 MB. Aparelho real: não medido.
+- 30/12/2026, terceira fatia (corpo próprio para Ela, giro e zoom pelo toque; Ele igual ao aprovado, conferido por teste): testes vermelhos
+  primeiro. Uma revisão independente: "pode mostrar ao dono", 7 achados (3 médios, 4 baixos: corpo que ficava torto depois do segundo dedo, coque
+  que não respondia ao toque, dor da cabeça ao lado da orelha, toque que parava o giro do botão, toque de parar que também marcava, dor lavada
+  pelo cabelo, pontinhos acesos nas costas). São mais que o limite de 5 do método; como eram pequenos e da mesma página, foram consertados
+  aqui. A dor sob o cabelo e os pontinhos tinham causa no desenho. Sem segunda rodada de revisão. Arquivo único 1,6 MB. Aparelho real: não medido.

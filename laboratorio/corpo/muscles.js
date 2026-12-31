@@ -129,6 +129,14 @@ export function places(list) {
     g.fillStyle = g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = wide; const path = outline(points);
     if (wide) g.stroke(path); g.fill(path);
   }
+  // the canvas softens the edges, and a mean of two greys is the number of a third muscle: each point takes the grey most seen around it
+  const w = out.width, h = out.height, from = g.getImageData(0, 0, w, h), to = g.createImageData(w, h), count = new Uint8Array(256), R = 4;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let best = 0, most = 0; count.fill(0);
+    for (let b = Math.max(0, y - R); b <= Math.min(h - 1, y + R); b += 2) for (let a = Math.max(0, x - R); a <= Math.min(w - 1, x + R); a += 2) { const v = from.data[(b * w + a) * 4]; if (++count[v] > most) { most = count[v]; best = v; } }
+    const i = (y * w + x) * 4; to.data[i] = to.data[i + 1] = to.data[i + 2] = best; to.data[i + 3] = 255;
+  }
+  g.putImageData(to, 0, 0);
   return out;
 }
 

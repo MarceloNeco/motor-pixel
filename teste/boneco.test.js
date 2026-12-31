@@ -379,3 +379,11 @@ test('CA-14 the button of the head marks the skull, not the ear', { timeout: 600
   await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); await near(pg, 'Cabeça'); await press(pg, 'De frente'); await chip(pg, 'Cabeça').click(); await settle(pg);
   const ear = await pg.evaluate(() => window.__lab.painFrom("ear", "right")); assert.ok(ear > .5, 'distance from the ear: ' + ear);
 }));
+
+test('CA-4 no loose point of a muscle inside another', { timeout: 60000 }, () => lab({}, async (pg) => {
+  for (const side of ['front', 'back']) assert.strictEqual(await pg.evaluate(async (name) => {
+    const i = new Image(); i.src = 'data/' + name; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+    let alone = 0; for (let y = 1; y < c.height - 1; y++) for (let x = 1; x < c.width - 1; x++) { const v = d[(y * c.width + x) * 4]; let same = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (d[((y + a) * c.width + x + b) * 4] === v) same++; if (v && same < 3) alone++; }
+    return alone;
+  }, `places-${side}.png`), 0, side);
+}));

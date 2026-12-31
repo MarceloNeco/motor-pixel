@@ -99,7 +99,7 @@ export async function createFigure(canvas, files, { calm }) {
   const depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
   // its far side first, dim (this is what makes it see-through), then its near side
   const doll = new THREE.Group(), layers = [skin(THREE.BackSide, .2), depth, skin(THREE.FrontSide, 1)].map((m, k) => { const l = new THREE.Mesh(shapes.him, m); l.renderOrder = k; doll.add(l); return l; });
-  const ear = REGIONS.findIndex((r) => r.id === 'ear'), hair = createHair(shapes.her, rest, EDGE, (i) => regionOf[i] === ear); doll.add(hair);
+  const ear = REGIONS.findIndex((r) => r.id === 'ear'), hair = createHair(shapes.her, rest, EDGE, (i) => regionOf[i] === ear); doll.add(hair); hair.material.uniforms.pain = shared.pain;
   const scene = new THREE.Scene(); scene.add(doll);
   const camera = new THREE.PerspectiveCamera(18, 1, 10, 200);
 
@@ -186,7 +186,12 @@ export async function createFigure(canvas, files, { calm }) {
   function pick(x, y, at = now) {
     place(at); dress(); const w = canvas.clientWidth, h = canvas.clientHeight;
     ray.setFromCamera(new THREE.Vector2(x / w * 2 - 1, 1 - y / h * 2), camera); ray.near = camera.near; ray.far = camera.far;
-    const hit = ray.intersectObject(layers[2])[0]; if (!hit) return null;
+    const hit = ray.intersectObject(layers[2])[0];
+    if (!hit) { // her bun stands above the head: a touch on it is a touch on the skull under it
+      const bun = who === 'her' && ray.intersectObject(hair)[0]; if (!bun) return null; const p = doll.worldToLocal(bun.point.clone()); let near = -1, least = 9;
+      for (let i = 0; i < points; i++) if (REGIONS[regionOf[i]].id === 'skull') { const d = pointOf(i).distanceTo(p); if (d < least) { least = d; near = i; } }
+      return least < 1.6 ? { group: null, vertex: near } : null;
+    }
     const { a: i, b: j, c: k } = hit.face, here = doll.worldToLocal(hit.point.clone());
     THREE.Triangle.getBarycoord(here, pointOf(i), pointOf(j), pointOf(k), bary);
     const mix = (from) => new THREE.Vector3().addScaledVector(v3.fromBufferAttribute(from, i), bary.x).addScaledVector(v3.fromBufferAttribute(from, j), bary.y).addScaledVector(v3.fromBufferAttribute(from, k), bary.z);
@@ -216,14 +221,15 @@ export async function createFigure(canvas, files, { calm }) {
     const k = REGIONS.findIndex((r) => r.id === id), both = REGIONS[k].kind === 'c', list = [], c = [0, 0, 0];
     for (let i = 0; i < points; i++) if (regionOf[i] === k && (both || (rest.getX(i) > 0) === isLeft) && (face === undefined || faceOf[i] === face)) list.push(i);
     for (const i of list) { c[0] += (both ? Math.abs(rest.getX(i)) : rest.getX(i)) / list.length; c[1] += rest.getY(i) / list.length; c[2] += rest.getZ(i) / list.length; }
+    if (id === 'skull') c.splice(0, 3, .3, 7.9, -.2); // its middle is beside the ear: the back of the head tells it better
     const d = (i) => Math.hypot((both ? Math.abs(rest.getX(i)) : rest.getX(i)) - c[0], rest.getY(i) - c[1], rest.getZ(i) - c[2]) + (both && isLeft === rest.getX(i) < 0 ? .01 : 0);
     return list.sort((p, q) => d(p) - d(q));
   }
   const nearestTurn = (yaw) => yaw + Math.PI * 2 * Math.round((aim.yaw - yaw) / (Math.PI * 2));
   const WAYS = [[0, 0], [Math.PI, 0], [Math.PI / 2, 0], [-Math.PI / 2, 0], [0, -1.1], [0, 1.1], [Math.PI, -.9]];
   // turns the body, only if needed, until a point of the list is in sight; the ways are tried from the nearest to the present one
-  function reveal(all) {
-    const list = all.slice(0, Math.max(8, Math.ceil(all.length * .35))); let i = seen(list, aim); if (i !== undefined) return i;
+  function reveal(all, share = .35) {
+    const list = all.slice(0, Math.max(8, Math.ceil(all.length * share))); let i = seen(list, aim); if (i !== undefined) return i;
     for (const [yaw, pitch] of WAYS) { const way = { ...aim, yaw: nearestTurn(yaw), pitch }; i = seen(list, way); if (i !== undefined) { Object.assign(aim, way); return i; } }
     return list[0];
   }
@@ -257,10 +263,10 @@ export async function createFigure(canvas, files, { calm }) {
     look(yaw) { pace = 9; aim.yaw = nearestTurn(yaw); aim.pitch = 0; wake(); },
     // by finger, at once: turn and height, in points of the screen. The closer, the slower, so that the skin goes about as far as the finger
     drag(dx, dy) { const k = Math.pow(now.zoom, -.75); aim.yaw = now.yaw + dx * .011 * k; aim.pitch = Math.max(-1.25, Math.min(1.25, now.pitch + dy * .008 * k)); now.yaw = aim.yaw; now.pitch = aim.pitch; wake(); },
-    // the finger takes hold of a body that is still turning
-    hold() { aim.yaw = now.yaw; aim.pitch = now.pitch; wake(); },
+    // a finger on a body that slides stops it: true when it did; a turn asked by button goes on
+    hold() { const sliding = pace === 4 && Math.abs(aim.yaw - now.yaw) > .03; if (sliding) aim.yaw = now.yaw; return sliding; },
     // the finger lets go, at so many points a second: the body slides on and stops softly; seen whole, it stands straight again
-    release(speed) { if (!calm()) { pace = 4; aim.yaw = now.yaw + Math.max(-1.5, Math.min(1.5, speed * .011 * Math.pow(now.zoom, -.75) / pace)); } if (part.id === 'all' && now.zoom < 1.3) aim.pitch = 0; wake(); },
+    release(speed) { if (!calm() && speed) { pace = 4; aim.yaw = now.yaw + Math.max(-1.5, Math.min(1.5, speed * .011 * Math.pow(now.zoom, -.75) / pace)); } if (part.id === 'all' && now.zoom < 1.3) aim.pitch = 0; wake(); },
     // two fingers: closer or away, and sideways. x, y: the middle of the fingers on the canvas; what is there stays there
     pinch(by, dx, dy, x, y) {
       const from = aim.zoom; closer(by); const more = aim.zoom / from - 1; dx -= (x - canvas.clientWidth / 2) * more; dy -= (y - canvas.clientHeight / 2) * more;
@@ -279,13 +285,14 @@ export async function createFigure(canvas, files, { calm }) {
     // a button: marks the region where it can be seen, or takes away what is marked in it
     hurtRegion(id, isLeft) {
       const there = inRegion(id, isLeft); if (there.length) { for (const i of there) pains.splice(pains.indexOf(i), 1); wake(); return { on: false, name: nameOf(there[0]) }; }
-      if (pains.length >= SPOTS) return null; const i = reveal(ofRegion(id, isLeft)); pains.push(i); wake(); return { on: true, name: nameOf(i) };
+      if (pains.length >= SPOTS) return null; const i = reveal(ofRegion(id, isLeft), id === 'skull' ? .12 : .35); pains.push(i); wake(); return { on: true, name: nameOf(i) };
     },
     hurts: (id, isLeft) => inRegion(id, isLeft).length > 0,
     heal(k) { const [i] = pains.splice(k, 1); wake(); return nameOf(i); },
     clear() { lit.clear(); pains.length = 0; wake(); },
     spot(group) { const i = seen(ofGroup(group), now); return i === undefined ? null : project(i); },
     place(id, side, face) { const i = seen(ofRegion(id, side === 'left', face), now, face === undefined ? .7 : .3); return i === undefined ? null : project(i); },
+    painFrom: (id, side) => Math.min(...ofRegion(id, side === 'left').map((i) => pointOf(i).distanceTo(pointOf(pains[0])))), // for the tests
     state: () => ({ who, yaw: now.yaw, pitch: now.pitch, zoom: now.zoom, aimYaw: aim.yaw, aimPitch: aim.pitch, part: part.id, left, lit: NAMES.filter((g) => lit.has(g)), pains: pains.map(nameOf), glow: Object.fromEntries(NAMES.map((g, k) => [g, glow[k + 1]])), frames, resting: !asked && !moving(), ratio, triangles }),
     dispose() {
       if (asked) cancelAnimationFrame(asked); watch.disconnect(); document.removeEventListener('visibilitychange', awake); canvas.removeEventListener('webglcontextrestored', awake);

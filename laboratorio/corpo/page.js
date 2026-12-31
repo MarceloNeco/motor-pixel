@@ -55,10 +55,10 @@ createFigure(canvas, files, { calm: () => less.matches }).then((figure) => {
   $('clear').addEventListener('click', () => { figure.clear(); say('Tudo apagado'); show(); });
 
   // one finger: a short touch chooses, a drag turns. Two fingers: closer, away and sideways, and never a choice
-  const fingers = new Map(); let turned = false, spent = false, way = '', trail = []; // way: turn or lean, decided when the finger starts; spent: two fingers were here, the one left does nothing
+  const fingers = new Map(); let turned = false, spent = false, way = '', trail = [], caught = false; // way: turn or lean, decided when the finger starts; spent: two fingers were here, the one left does nothing; caught: this touch stopped the sliding
   const span = () => { const [p, q] = [...fingers.values()]; return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.max(20, Math.hypot(p.x - q.x, p.y - q.y)) }; };
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || fingers.size === 2) return; if (!fingers.size) { turned = spent = false; way = ''; trail = []; figure.hold(); } else turned = spent = true;
+    if (e.button > 0 || fingers.size === 2) return; if (!fingers.size) { turned = spent = false; way = ''; trail = []; caught = figure.hold(); } else turned = spent = true;
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, fromX: e.clientX, fromY: e.clientY }); canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -73,18 +73,19 @@ createFigure(canvas, files, { calm: () => less.matches }).then((figure) => {
   canvas.addEventListener('pointerup', (e) => {
     if (!fingers.delete(e.pointerId)) return;
     if (turned) {
-      if (spent) return; // thrown: it was still moving when it left (a slow phone sends few points, so the speed is taken from the last fifth of a second of movement)
+      if (spent) { if (!fingers.size) { figure.release(0); show(); } return; } // thrown: it was still moving when it left (a slow phone sends few points, so the speed is taken from the last fifth of a second of movement)
       const q = trail[trail.length - 1], p = q && trail.find((t) => q[0] - t[0] < 200);
       figure.release(p && e.timeStamp - q[0] < 110 && q[0] - p[0] > 8 ? (q[1] - p[1]) / (q[0] - p[0]) * 1000 : 0); show(); return;
     }
+    if (caught) { figure.release(0); return; }
     const box = canvas.getBoundingClientRect(), hit = figure.pick(e.clientX - box.left, e.clientY - box.top); if (!hit) return;
     if (mode === 'pain') { told(figure.hurt(hit.vertex)); show(); } else if (hit.group) muscle(hit.group, false); else say('Sem músculo desenhado aqui');
   });
-  for (const gone of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(gone, (e) => fingers.delete(e.pointerId));
+  for (const gone of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(gone, (e) => { if (fingers.delete(e.pointerId) && !fingers.size) { figure.release(0); show(); } });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); figure.closer(Math.exp(-e.deltaY * .002)); show(); }, { passive: false });
 
   muscle('chest', false); say('Toque num músculo ou arraste');
   document.body.classList.add('ready');
   const place = (p) => { const r = canvas.getBoundingClientRect(); return p && { x: p.x + r.left, y: p.y + r.top }; };
-  window.__lab = { state: () => ({ ...figure.state(), ready: figure.state().frames > 0 }), spot: (g) => place(figure.spot(g)), place: (...a) => place(figure.place(...a)) }; // for the tests
+  window.__lab = { state: () => ({ ...figure.state(), ready: figure.state().frames > 0 }), spot: (g) => place(figure.spot(g)), place: (...a) => place(figure.place(...a)), painFrom: figure.painFrom }; // for the tests
 }).catch((e) => { document.body.classList.add('without'); if (!/webgl/i.test(e.message)) $('sorry').textContent = 'Não consegui carregar o boneco. Confira a internet e abra de novo.'; $('sorry').hidden = false; console.warn(e.message); });
