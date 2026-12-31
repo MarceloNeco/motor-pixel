@@ -2,6 +2,7 @@
 // Look approved by the owner on 30/12/2026 (boneco-mistura.png); spec: docs/specs/boneco-laboratorio.md.
 import * as THREE from '../../1.0/libs/three.module.js';
 import { BOX, GROUPS, STEP, groupAt, middles } from './muscles.js';
+import { createHair } from './hair.js';
 import { REGIONS, PARTS, placeName } from './regions.js';
 
 const NAMES = Object.keys(GROUPS);
@@ -26,6 +27,7 @@ const FRAG = `
     bool ahead = rn.z > 0.0 || (abs(vRest.x) < 1.25 && vRest.y > 3.3 && vRest.y < 5.6 && vRest.z > .2); // the fold under the chest looks down
     float rf = texture2D(reliefF, uv).r, rb = texture2D(reliefB, uv).r, hf = texture2D(heatF, uv).r, hb = texture2D(heatB, uv).r, pf = texture2D(placeF, uv).r, pb = texture2D(placeB, uv).r;
     float relief = (ahead ? rf : rb) * smoothstep(.06, .4, abs(rn.z));
+    relief *= 1.0 - .5 * top; // her muscles are drawn more softly while they are not lit
     float heat = (ahead ? hf : hb) * max(smoothstep(.0, .2, abs(rn.z)), ahead && rn.z < .1 && abs(vRest.x) < 1.25 ? 1.0 : 0.0);
     heat *= lit[int((ahead ? pf : pb) * 255.0 / ${STEP}.0 + .5)];
     // clothes: shorts for both, a top for her
@@ -97,6 +99,7 @@ export async function createFigure(canvas, files, { calm }) {
   const depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
   // its far side first, dim (this is what makes it see-through), then its near side
   const doll = new THREE.Group(), layers = [skin(THREE.BackSide, .2), depth, skin(THREE.FrontSide, 1)].map((m, k) => { const l = new THREE.Mesh(shapes.him, m); l.renderOrder = k; doll.add(l); return l; });
+  const ear = REGIONS.findIndex((r) => r.id === 'ear'), hair = createHair(shapes.her, rest, EDGE, (i) => regionOf[i] === ear); doll.add(hair);
   const scene = new THREE.Scene(); scene.add(doll);
   const camera = new THREE.PerspectiveCamera(18, 1, 10, 200);
 
@@ -114,6 +117,7 @@ export async function createFigure(canvas, files, { calm }) {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
   const whole = new THREE.WebGLRenderTarget(1, 1, { type: half, samples: 4 }), a = new THREE.WebGLRenderTarget(1, 1, { type: half, depthBuffer: false }), b = a.clone();
 
+  let pace = 9; // how fast the body goes where it was sent: slower after the finger lets it go
   let who = 'him', part = PARTS[0], left = false, chosen = false, ratio = 0, frames = 0, asked = 0, before = 0, slow = [], visible = 1;
   // where the person looks from, now and where it is going: turn, height, closeness, the point of the body in the middle and how much of what is in front of it is taken away
   const now = { yaw: 0, pitch: 0, zoom: 1, x: 0, y: 0, z: 0, cut: 9 }, aim = { ...now }, KEYS = Object.keys(now);
@@ -143,6 +147,7 @@ export async function createFigure(canvas, files, { calm }) {
   }
   function dress() {
     for (const l of layers) l.geometry = shapes[who];
+    hair.visible = who === 'her';
     shared.top.value = who === 'her' ? 1 : 0; shared.lit.value = glow;
     for (let k = 0; k < SPOTS; k++) {
       const i = pains[k]; if (i === undefined) { shared.pain.value[k].w = 0; continue; }
@@ -164,7 +169,7 @@ export async function createFigure(canvas, files, { calm }) {
   function jump() { Object.assign(now, aim); for (let k = 1; k < glow.length; k++) glow[k] = target(k); }
   function frame(start) {
     asked = 0; const dt = before ? Math.min(.05, (start - before) / 1000) : 1 / 60; before = start;
-    for (const k of KEYS) { now[k] += (aim[k] - now[k]) * (1 - Math.exp(-dt * 9)); if (Math.abs(aim[k] - now[k]) < SMALL[k]) now[k] = aim[k]; }
+    for (const k of KEYS) { now[k] += (aim[k] - now[k]) * (1 - Math.exp(-dt * (k === 'yaw' ? pace : 9))); if (Math.abs(aim[k] - now[k]) < SMALL[k]) now[k] = aim[k]; }
     for (let k = 1; k < glow.length; k++) { const t = target(k), step = dt / .28; glow[k] = Math.abs(t - glow[k]) <= step ? t : glow[k] + Math.sign(t - glow[k]) * step; }
     paint();
     requestAnimationFrame((then) => { // how long this picture took: measured one by one, so that a slow finger does not count
@@ -227,6 +232,7 @@ export async function createFigure(canvas, files, { calm }) {
     if (part.id === 'all') { Object.assign(aim, { zoom: 1, x: 0, y: middleY(), z: 0, cut: 9 }); return; }
     const ids = part.regions.map((id) => REGIONS.findIndex((r) => r.id === id)), box = new THREE.Box3();
     for (let i = 0; i < points; i++) if (ids.includes(regionOf[i]) && (!part.sided || part.whole || (rest.getX(i) > 0) === left)) box.expandByPoint(pointOf(i));
+    if (part.id === 'head' && who === 'her') box.max.y += .8; // her bun
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()), across = Math.max(s.x, s.z);
     Object.assign(aim, { x: c.x, y: c.y, z: c.z, cut: Math.hypot(across, s.y) / 2 + .15, zoom: Math.min(CLOSEST, Math.max(1.3, Math.min(visible / (s.y * 1.25), visible * camera.aspect / (across * 1.2)))) });
   }
@@ -246,14 +252,18 @@ export async function createFigure(canvas, files, { calm }) {
 
   return {
     who(name) { who = name; chosen = false; frameIt(); if (part.id === 'all') Object.assign(now, { x: aim.x, y: aim.y, z: aim.z }); wake(); },
-    turn(by) { aim.yaw += by; wake(); },
+    turn(by) { pace = 9; aim.yaw += by; wake(); },
     // straight to one side of the body
-    look(yaw) { aim.yaw = nearestTurn(yaw); aim.pitch = 0; wake(); },
-    // by finger, at once: turn and height, in points of the screen
-    drag(dx, dy) { aim.yaw += dx * .012; aim.pitch = Math.max(-1.25, Math.min(1.25, aim.pitch + dy * .008)); now.yaw = aim.yaw; now.pitch = aim.pitch; wake(); },
-    // two fingers: closer or away, and sideways
-    pinch(by, dx, dy) {
-      closer(by);
+    look(yaw) { pace = 9; aim.yaw = nearestTurn(yaw); aim.pitch = 0; wake(); },
+    // by finger, at once: turn and height, in points of the screen. The closer, the slower, so that the skin goes about as far as the finger
+    drag(dx, dy) { const k = Math.pow(now.zoom, -.75); aim.yaw = now.yaw + dx * .011 * k; aim.pitch = Math.max(-1.25, Math.min(1.25, now.pitch + dy * .008 * k)); now.yaw = aim.yaw; now.pitch = aim.pitch; wake(); },
+    // the finger takes hold of a body that is still turning
+    hold() { aim.yaw = now.yaw; aim.pitch = now.pitch; wake(); },
+    // the finger lets go, at so many points a second: the body slides on and stops softly; seen whole, it stands straight again
+    release(speed) { if (!calm()) { pace = 4; aim.yaw = now.yaw + Math.max(-1.5, Math.min(1.5, speed * .011 * Math.pow(now.zoom, -.75) / pace)); } if (part.id === 'all' && now.zoom < 1.3) aim.pitch = 0; wake(); },
+    // two fingers: closer or away, and sideways. x, y: the middle of the fingers on the canvas; what is there stays there
+    pinch(by, dx, dy, x, y) {
+      const from = aim.zoom; closer(by); const more = aim.zoom / from - 1; dx -= (x - canvas.clientWidth / 2) * more; dy -= (y - canvas.clientHeight / 2) * more;
       if (part.id !== 'all' || aim.zoom > 1.04) {
         const u = unit(aim.zoom), move = new THREE.Vector3(-dx * u, dy * u * Math.cos(aim.pitch), -dy * u * Math.sin(aim.pitch)).applyAxisAngle(new THREE.Vector3(0, 1, 0), -aim.yaw);
         aim.x = Math.max(-6, Math.min(6, aim.x + move.x)); aim.y = Math.max(-9, Math.min(9, aim.y + move.y)); aim.z = Math.max(-4, Math.min(4, aim.z + move.z));
@@ -261,7 +271,7 @@ export async function createFigure(canvas, files, { calm }) {
       Object.assign(now, aim); wake();
     },
     closer(by) { closer(by); wake(); },
-    go(id, isLeft) { part = PARTS.find((p) => p.id === id); left = isLeft; chosen = false; frameIt(); if (part.id === 'all') { aim.pitch = 0; aim.yaw = nearestTurn(Math.cos(aim.yaw) < -.5 ? Math.PI : 0); } else { aim.yaw = nearestTurn(part.back ? Math.PI : 0); aim.pitch = 0; } wake(); },
+    go(id, isLeft) { part = PARTS.find((p) => p.id === id); left = isLeft; chosen = false; pace = 9; frameIt(); if (part.id === 'all') { aim.pitch = 0; aim.yaw = nearestTurn(Math.cos(aim.yaw) < -.5 ? Math.PI : 0); } else { aim.yaw = nearestTurn(part.back ? Math.PI : 0); aim.pitch = 0; } wake(); },
     pick,
     light(group, on, turn) { if (on) { lit.add(group); if (turn) reveal(ofGroup(group)); } else lit.delete(group); wake(); },
     // a touch: takes away the pain that is there or marks a new one; gives the words, or null when there is no room for more
@@ -279,7 +289,7 @@ export async function createFigure(canvas, files, { calm }) {
     state: () => ({ who, yaw: now.yaw, pitch: now.pitch, zoom: now.zoom, aimYaw: aim.yaw, aimPitch: aim.pitch, part: part.id, left, lit: NAMES.filter((g) => lit.has(g)), pains: pains.map(nameOf), glow: Object.fromEntries(NAMES.map((g, k) => [g, glow[k + 1]])), frames, resting: !asked && !moving(), ratio, triangles }),
     dispose() {
       if (asked) cancelAnimationFrame(asked); watch.disconnect(); document.removeEventListener('visibilitychange', awake); canvas.removeEventListener('webglcontextrestored', awake);
-      for (const x of [base, ...Object.values(shapes), ...layers.map((l) => l.material), soft, last, quad.geometry, whole, a, b, reliefF, reliefB, heatF, heatB, placeF, placeB, renderer]) x.dispose();
+      for (const x of [base, ...Object.values(shapes), ...layers.map((l) => l.material), hair.geometry, hair.material, soft, last, quad.geometry, whole, a, b, reliefF, reliefB, heatF, heatB, placeF, placeB, renderer]) x.dispose();
     },
   };
 }

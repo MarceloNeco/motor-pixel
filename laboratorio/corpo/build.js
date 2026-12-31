@@ -47,9 +47,14 @@ const mixOf = (sex, muscle, extra) => [
 // The see-through picture (glass.html) needs more relief, so it uses a more trained version of the same two shapes.
 const trained = (k) => ['arms/@-upperarm-muscle-incr', 'arms/@-lowerarm-muscle-incr', 'arms/@-upperarm-shoulder-muscle-incr',
   'legs/@-upperleg-muscle-incr', 'legs/@-lowerleg-muscle-incr'].flatMap((t) => ['l', 'r'].map((s) => [t.replace('@', s) + '.target.gz', k]));
+// The woman of the laboratory page has her own frame, she is not the man in another size. The man stays as the owner approved him (30/12/2026).
+const both = (list) => list.flatMap(([t, k]) => (t.includes('@') ? ['l', 'r'].map((s) => [t.replace('@', s) + '.target.gz', k]) : [[t + '.target.gz', k]]));
+const WOMAN = both([['macrodetails/universal-female-young-averagemuscle-averageweight', .65], ['macrodetails/universal-female-young-maxmuscle-averageweight', .35], ['macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions', .6],
+  ['breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness', .5], ['torso/measure-shoulder-dist-decr', .4], ['torso/measure-waist-circ-decr', .5], ['torso/measure-hips-circ-incr', .4], ['buttocks/buttocks-volume-incr', .12],
+  ['neck/measure-neck-circ-decr', .6], ['head/head-oval', .6], ['chin/chin-width-decr', .5], ['hands/@-hand-scale-decr', .4], ['arms/measure-upperarm-circ-decr', .3]]);
 const bodies = {
   him: shape(obj.v, mixOf('male', 0.6)), her: shape(obj.v, mixOf('female', 0.3)),
-  himFit: shape(obj.v, mixOf('male', 1, trained(0.35))), herFit: shape(obj.v, mixOf('female', 0.65, trained(0.15))),
+  himFit: shape(obj.v, mixOf('male', 1, trained(0.35))), herFit: shape(obj.v, mixOf('female', 0).concat(WOMAN)),
 };
 
 // Only the body: helpers and joint markers stay out of the picture.

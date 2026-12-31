@@ -55,21 +55,28 @@ createFigure(canvas, files, { calm: () => less.matches }).then((figure) => {
   $('clear').addEventListener('click', () => { figure.clear(); say('Tudo apagado'); show(); });
 
   // one finger: a short touch chooses, a drag turns. Two fingers: closer, away and sideways, and never a choice
-  const fingers = new Map(); let turned = false;
+  const fingers = new Map(); let turned = false, spent = false, way = '', trail = []; // way: turn or lean, decided when the finger starts; spent: two fingers were here, the one left does nothing
   const span = () => { const [p, q] = [...fingers.values()]; return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.max(20, Math.hypot(p.x - q.x, p.y - q.y)) }; };
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || fingers.size === 2) return; if (!fingers.size) turned = false; else turned = true;
+    if (e.button > 0 || fingers.size === 2) return; if (!fingers.size) { turned = spent = false; way = ''; trail = []; figure.hold(); } else turned = spent = true;
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, fromX: e.clientX, fromY: e.clientY }); canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
     const f = fingers.get(e.pointerId); if (!f) return;
-    if (fingers.size === 2) { const a = span(); f.x = e.clientX; f.y = e.clientY; const b = span(); figure.pinch(b.d / a.d, b.x - a.x, b.y - a.y); show(); return; }
+    if (fingers.size === 2) { const a = span(); f.x = e.clientX; f.y = e.clientY; const b = span(), r = canvas.getBoundingClientRect(); figure.pinch(b.d / a.d, b.x - a.x, b.y - a.y, b.x - r.left, b.y - r.top); show(); return; }
+    if (spent) return;
     if (!turned && Math.hypot(e.clientX - f.fromX, e.clientY - f.fromY) < 9) return;
-    if (!turned) { turned = true; f.x = f.fromX; f.y = f.fromY; }
-    figure.drag(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; show();
+    if (!turned) { turned = true; way = Math.abs(e.clientY - f.fromY) > Math.abs(e.clientX - f.fromX) * 1.2 ? 'lean' : 'turn'; f.x = e.clientX; f.y = e.clientY; return; } // from here on, without a jump
+    if (way === 'turn') { figure.drag(e.clientX - f.x, 0); trail.push([e.timeStamp, e.clientX]); if (trail.length > 6) trail.shift(); } else figure.drag(0, e.clientY - f.y);
+    f.x = e.clientX; f.y = e.clientY; show();
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (!fingers.delete(e.pointerId) || turned) return;
+    if (!fingers.delete(e.pointerId)) return;
+    if (turned) {
+      if (spent) return; // thrown: it was still moving when it left (a slow phone sends few points, so the speed is taken from the last fifth of a second of movement)
+      const q = trail[trail.length - 1], p = q && trail.find((t) => q[0] - t[0] < 200);
+      figure.release(p && e.timeStamp - q[0] < 110 && q[0] - p[0] > 8 ? (q[1] - p[1]) / (q[0] - p[0]) * 1000 : 0); show(); return;
+    }
     const box = canvas.getBoundingClientRect(), hit = figure.pick(e.clientX - box.left, e.clientY - box.top); if (!hit) return;
     if (mode === 'pain') { told(figure.hurt(hit.vertex)); show(); } else if (hit.group) muscle(hit.group, false); else say('Sem músculo desenhado aqui');
   });

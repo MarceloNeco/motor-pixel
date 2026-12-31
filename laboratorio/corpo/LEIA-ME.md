@@ -25,6 +25,7 @@ por toque ou por botão, zoom por parte ou com dois dedos, quatro lados, e a dor
 | `figure.js` | O boneco em 3D: desenho, giro, descoberta do músculo tocado |
 | `regions.js` | Nomes das regiões, das partes para chegar perto e da face (na frente, atrás...) |
 | `classify.cjs` | Diz a que região pertence cada ponto do corpo; usado por `bake.cjs`. Divisão por posição, não por atlas |
+| `hair.js` | O cabelo dela, só desenho: o toque atravessa |
 | `data/` | Arquivos leves que a página lê, feitos por `bake.cjs`. Nunca editar à mão |
 | `bake.cjs` | `node laboratorio/corpo/bake.cjs /tmp/body.json`. Rodar de novo sempre que `muscles.js`, `regions.js`, `classify.cjs` ou o corpo mudar |
 | `pack.cjs` | `node laboratorio/corpo/pack.cjs saida.html`: junta tudo num arquivo só, que abre sem servidor |
@@ -41,7 +42,7 @@ A segunda opção nasceu de 12 imagens de referência do dono. São de um anúnc
 as imagens não entram neste repositório. O brilho em volta e o reflexo são passes de tela, ainda não medidos em tablet.
 
 ## O que este rascunho é e o que não é
-- Ele e Ela são a **mesma malha** (13.380 pontos, 26.756 triângulos) com duas formas. A marcação dos músculos é uma só e serve aos dois.
+- Ele e Ela são a **mesma malha** (13.380 pontos, 26.756 triângulos) com duas formas. A marcação dos músculos é uma só e serve aos dois. Desde 30/12/2026 Ela tem proporções próprias (`WOMAN` em `build.js`); Ele é o corpo aprovado e um teste guarda isso.
 - As regiões dos músculos são **aproximadas por conta**, não pintadas contra um atlas de anatomia. Não usar como estão.
 - O corpo foi deixado neutro (detalhes do peito e da virilha alisados). No corpo feminino o alisamento deixa uma área chata visível de perto.
 - Não medido em tablet nem em celular. A malha ainda não foi enxugada.
