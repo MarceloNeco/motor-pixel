@@ -56,6 +56,21 @@ Os pés, a panturrilha [...] as regiões menores [...] de frente, de costas e de
 
 O CA-4, o CA-5 e o CA-6 passam a valer para os 16 grupos e para as regiões.
 
+## Terceira fatia (30/12/2026): Ele e Ela são dois corpos
+**Pedido do dono (30/12/2026, 22h30):** "O homem e a mulher tá igual, só muda o tamanho, ridículo."
+**Causa medida:** Ela era feita do corpo feminino mais musculoso da malha, com o treino por cima: ombro 1,28 vez o quadril, contra 1,36 dele, e cintura
+igual (0,63 e 0,65 do quadril). A malha continua a mesma (um toque vale para os dois), mas cada um ganha estrutura própria.
+
+- **Ele:** ombro largo, tronco em V, pescoço grosso, queixo e mãos maiores, cabelo curto. **Ela:** ombro estreito, busto, cintura marcada, quadril
+  largo, pescoço fino, rosto oval, mãos menores, cabelo preso num coque (o pescoço fica à vista) e desenho dos músculos mais suave quando apagados.
+- **Arquivos:** `build.js`, `data/`, `figure.js`, `hair.js` (novo), `pack.cjs`, testes. O cabelo é só desenho: o toque atravessa e acha a cabeça.
+
+| # | Dado, quando, então | Teste |
+| --- | --- | --- |
+| CA-19 | Então, na mesma altura, os corpos têm proporções diferentes: ombro ÷ quadril dele ≥ 1,4 e dela ≤ 1,25; cintura ÷ quadril dela ≤ 0,6 e dele ≥ 0,64; o pescoço dela tem no máximo 0,8 do dele; o peito dela tem mais fundo | "CA-19" |
+| CA-20 | Quando se troca Ele por Ela, então a silhueta na mesma altura muda de frente e de lado: o que os dois têm em comum é no máximo 80% do total | "CA-20" |
+| CA-21 | Então os dois têm cabelo, diferente um do outro, e tocar no cabelo marca a cabeça | "CA-21" |
+
 ## Fora desta versão
 Exercício em movimento; força diferente por músculo; módulo em `1.0/`; uso por app; outros idiomas; guardar a dor.
 

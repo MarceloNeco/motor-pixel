@@ -275,3 +275,46 @@ test('CA-1 on a tall phone the list of muscles shows that it goes on', { timeout
 test('CA-1 on the narrowest phone every button of a part fits', { timeout: 60000 }, () => lab({ viewport: { width: 320, height: 568 } }, async (pg) => {
   await near(pg, 'Mão'); const b = await pg.locator('#clear').boundingBox(); assert.ok(b.x + b.width <= 320, b.x + b.width);
 }));
+
+test('CA-19 he and she have different proportions, not only another size', () => {
+  const raw = fs.readFileSync(path.join(LAB, 'data', 'body.bin')), n = raw.readUInt32LE(0), at = (k, i, a) => raw.readInt16LE(8 + k * n * 6 + i * 6 + a * 2) / 1000;
+  const size = (k) => {
+    const all = Array.from({ length: n }, (_, i) => i), span = (list, a) => { const v = list.map((i) => at(k, i, a)); return Math.max(...v) - Math.min(...v); }, tall = span(all, 1);
+    const slice = (from, to, most, a) => { const list = all.filter((i) => at(2, i, 1) > from && at(2, i, 1) < to && Math.abs(at(2, i, 0)) < most); return list.length ? span(list, a) / tall : null; };
+    const slices = (from, to, step, most) => { const out = []; for (let y = from; y < to; y += .1) { const v = slice(y, y + step, most, 0); if (v) out.push(v); } return out; };
+    return { shoulder: slice(4.6, 5.5, 2.3, 0), waist: Math.min(...slices(1.2, 3, .25, 1.7)), hip: Math.max(...slices(-1.2, 1, .25, 2.4)), neck: Math.min(...slices(5.5, 6.2, .3, 1)), chest: slice(3.6, 4.7, 1.2, 2) };
+  };
+  const him = size(0), her = size(1), told = JSON.stringify([him, her]);
+  assert.ok(him.shoulder / him.hip >= 1.4 && her.shoulder / her.hip <= 1.25, 'shoulder and hip ' + told);
+  assert.ok(her.waist / her.hip <= .6 && him.waist / him.hip >= .64, 'waist ' + told);
+  assert.ok(her.neck <= him.neck * .8, 'neck ' + told); assert.ok(her.chest > him.chest, 'chest ' + told);
+});
+
+// the outline of the body in a grid of 100 rows, whatever its size on the screen: for each row, its first and last bright point, from the middle of the head
+const outline = (d, w, h) => {
+  const on = (x, y) => d[(y * w + x) * 4 + 2] > 110, floor = Math.round(h * .97), rows = [];
+  let top = 0, end = floor; while (top < h && !Array.from({ length: w }, (_, x) => on(x, top)).some(Boolean)) top++;
+  while (end > top && !Array.from({ length: Math.round(w * .3) }, (_, x) => on(x + Math.round(w * .35), end)).some(Boolean)) end--;
+  for (let k = 0; k < 100; k++) { const y = Math.round(top + (end - top) * (k + .5) / 100); let a = -1, b = -1; for (let x = 0; x < w; x++) if (on(x, y)) { if (a < 0) a = x; b = x; } rows.push(a < 0 ? [0, 0] : [(a - w / 2) / (end - top) * 100, (b - w / 2) / (end - top) * 100]); }
+  return rows;
+};
+test('CA-20 the outline of the two is not the same', { timeout: 60000 }, () => lab({ viewport: { width: 700, height: 1100 } }, async (pg) => {
+  await press(pg, 'Apagar tudo');
+  for (const [view, from, to] of [['De frente', 12, 55], ['Lado direito', 12, 55]]) {
+    await press(pg, view); const two = []; for (const who of ['Ele', 'Ela']) { await press(pg, who); two.push(await look(pg, outline)); }
+    let both = 0, any = 0; for (let k = from; k < to; k++) { const [a, b] = [two[0][k], two[1][k]]; both += Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])); any += Math.max(a[1], b[1]) - Math.min(a[0], b[0]); }
+    assert.ok(both / any <= .8, `${view}: ${(both / any).toFixed(3)} in common`);
+  }
+}));
+
+test('CA-21 both have hair, not the same, and a touch on it finds the head', { timeout: 60000 }, () => lab({}, async (pg) => {
+  await press(pg, 'Apagar tudo'); await press(pg, 'Dor'); const deep = [];
+  for (const who of ['Ele', 'Ela']) {
+    await press(pg, who); await near(pg, 'Cabeça'); await press(pg, 'Direito'); await press(pg, 'Lado direito'); await settle(pg);
+    const p = await where(pg, 'skull', 'right'), q = await where(pg, 'jaw', 'right'), sum = (c) => c[0] + c[1] + c[2], hair = sum(await colour(pg, p, 9)), skin = sum(await colour(pg, q, 9));
+    assert.ok(hair > skin * 1.3, `${who}: hair ${hair}, skin ${skin}`);
+    await pg.touchscreen.tap(p.x, p.y); const s = await state(pg); assert.strictEqual(s.pains.length, 1); assert.match(s.pains[0], /^Cabeça/); await press(pg, 'Apagar tudo');
+    deep.push(await look(pg, (d, w, h) => { let a = w, b = 0; for (let y = Math.round(h * .1); y < h * .45; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 2] > 110) { a = Math.min(a, x); b = Math.max(b, x); } return b - a; }));
+  }
+  assert.ok(deep[1] > deep[0] * 1.12, 'the bun is seen from the side: ' + deep);
+}));
