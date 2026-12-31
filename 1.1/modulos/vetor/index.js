@@ -1,3 +1,4 @@
+if(!Element.prototype.replaceChildren){Element.prototype.replaceChildren=function(){while(this.lastChild)this.removeChild(this.lastChild);this.append.apply(this,arguments)}}
 /* Motor Pixel 1.1: made from 1.0/modulos/vetor/index.js by ferramentas/make-1.1.js, for the browsers of 2021 TVs. Read and change that one, never this. */
 import { reduzirMovimento } from "../nucleo/index.js";
 const ESTILO = `

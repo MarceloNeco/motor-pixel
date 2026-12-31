@@ -1,6 +1,6 @@
 /* Motor Pixel 1.1: made from 1.0/modulos/offline/index.js by ferramentas/make-1.1.js, for the browsers of 2021 TVs. Read and change that one, never this. */
 const BASE = new URL("../../", import.meta.url);
-const PREFIXO = "motor-pixel-";
+const PREFIXO = "motor-pixel@1.1-";
 let manifesto = null;
 async function lerManifesto() {
   if (!manifesto) manifesto = await (await fetch(new URL("manifesto.json", BASE))).json();
