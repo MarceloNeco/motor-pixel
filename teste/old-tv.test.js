@@ -58,6 +58,22 @@ async function inPage(launch, before, fn, arg) {
     const r = await pg.evaluate(fn, arg); r.page = errors; return r;
   } finally { await b.close(); srv.close(); }
 }
+// The same in a browser too old for the test driver: the page runs by itself and tells the result to a small server of this test.
+function inOld(chrome, fn, arg) {
+  const http = require('http'), { spawn } = require('child_process'), MIME = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' };
+  const html = PAGE + '<script>var E=[];onerror=function(m){E.push(String(m))};function tell(r){r.page=E;var x=new XMLHttpRequest();x.open("POST","/result");x.send(JSON.stringify(r))}</script>' +
+    '<script type="module">(' + fn + ')(' + JSON.stringify(arg === undefined ? null : arg) + ').then(tell,function(e){tell({errors:[String(e)],keys:{}})})</script>';
+  return new Promise((ok, no) => {
+    let child; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'old-tv-')), end = (f, v) => { clearTimeout(clock); if (child) child.kill(); srv.close(); f(v); };
+    const srv = http.createServer((q, r) => {
+      if (q.url === '/result') { let d = ''; q.on('data', (c) => { d += c; }); q.on('end', () => { r.end(); end(ok, JSON.parse(d)); }); return; }
+      const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/motor-pixel/teste/old-tv.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(html); }
+      const f = path.join(root, u.replace(/^\/motor-pixel\//, '')); if (!u.startsWith('/motor-pixel/') || !f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+    }).listen(0, '127.0.0.1', () => { child = spawn(chrome, ['--headless', '--no-sandbox', '--use-gl=swiftshader', '--remote-debugging-port=0', '--user-data-dir=' + dir, 'http://127.0.0.1:' + srv.address().port + '/motor-pixel/teste/old-tv.html'], { stdio: 'ignore' }); });
+    const clock = setTimeout(() => end(no, new Error('the old browser did not answer in 45 s')), 45000);
+  });
+}
 const drew = (r, who) => {
   assert.deepStrictEqual(r.errors, [], who + ': ' + r.errors.join(' | ')); assert.deepStrictEqual(r.page, [], who + ': error on the page');
   for (const [n, k] of Object.entries(r.keys)) assert.doesNotMatch(k, /^ERROR/, who + ': ' + n + ' ' + k);
@@ -72,10 +88,10 @@ test('CA-4: in a browser of today, 1.1/ gives the same functions as 1.0/ and dra
 
 test('CA-5: in a real Chromium 79, 1.0/ does not open and 1.1/ draws', { timeout: 120000, skip: process.env.CHROMIUM79 ? false : 'laboratory only: CHROMIUM79=<path to chrome>' }, async () => {
   made();
-  const launch = { executablePath: process.env.CHROMIUM79, args: ['--no-sandbox', '--use-gl=swiftshader'] };
-  const old = await inPage(launch, '', async () => ({ ua: navigator.userAgent, opens: await import('/motor-pixel/1.0/libs/three.module.js').then(() => true, () => false) }));
+  const chrome = process.env.CHROMIUM79;
+  const old = await inOld(chrome, async () => ({ ua: navigator.userAgent, opens: await import('/motor-pixel/1.0/libs/three.module.js').then(() => true, () => false) }));
   assert.match(old.ua, /Chrome\/79\./); assert.strictEqual(old.opens, false, 'this browser reads 1.0/: it is not the old one');
-  const r = await inPage(launch, '', USE, ['1.1', Object.keys(manifest().modulos)]);
+  const r = await inOld(chrome, USE, ['1.1', Object.keys(manifest().modulos)]);
   drew(r, '1.1 on Chromium 79'); assert.strictEqual(r.version, '1.1.0'); assert.strictEqual(r.weak, false, 'the substitute of WeakRef is in use');
 });
 
@@ -88,7 +104,7 @@ test('CA-6: the substitutes exist only where the browser has none', { timeout: 1
 
 test('CA-7: versions and addresses', () => {
   made();
-  const v = (d) => fs.readFileSync(path.join(d, 'motor.js'), 'utf8').match(/versao: '([^']+)'/)[1];
+  const v = (d) => fs.readFileSync(path.join(d, 'motor.js'), 'utf8').match(/versao: ["']([^"']+)["']/)[1];
   assert.strictEqual(manifest().versao, '1.1.0'); assert.strictEqual(v(NEW), '1.1.0'); assert.strictEqual(v(OLD), '1.0.0');
   assert.match(fs.readFileSync(path.join(root, 'MUDANCAS.md'), 'utf8'), /## 1\.1\.0/);
   for (const f of walk(NEW)) assert.doesNotMatch(fs.readFileSync(path.join(NEW, f), 'utf8'), /motor-pixel\/1\.0\//, '1.1/' + f + ' points to 1.0/');

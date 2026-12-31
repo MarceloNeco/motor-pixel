@@ -107,6 +107,7 @@ hold a key or secret; break `/1.0/` for the apps that already point to it.
 | `1.0/manifesto.json` | Module list, dependencies, libraries and maximum weight of each module; holds `versao` |
 | `1.0/modulos/` | `nucleo`, `efeitos`, `offline`, `vetor`, `zoom`, `cena3d`, `camera3d`, `realce3d`, `personagens3d`, `holograma` |
 | `1.0/libs/` | Three.js r187 (minified, MIT licence) and only the addons in use |
+| `1.1/` | The same engine for the browsers of 2021 TVs (Chromium 79): made from `1.0/` by `ferramentas/make-1.1.js`, never edited by hand (spec `docs/specs/motor-1.1-tv-antiga.md`). **Built on 31/Dec/2026 in a separate branch; not published until the owner says "pode"** |
 | `1.0/sw-motor.js` | Shared drawer `motor-pixel-<version>`: one copy on the device for every app of the domain, online and offline |
 | `exemplos/` | Live examples (vector, 3D, highlight, hologram) and `sw-de-um-app.js` (how an app's service worker uses the drawer) |
 | `apps/bolinho-de-chuva/`, `apps/riseone/` | Plans of how each client app uses the engine (documents only; never imported by `1.0/`) |
@@ -115,7 +116,7 @@ hold a key or secret; break `/1.0/` for the apps that already point to it.
 | `docs/PROMPT-*.md` | Historical prompts the owner pasted to start conversations (kept as written) |
 | `docs/prints/` | Screenshots of the examples at 360 px and 1920 px |
 | `teste/` | Tests (`node --test teste/*.test.js`, Playwright with the environment's Chromium) |
-| `ferramentas/` | Local server, screenshot tool, CC0 test character generator |
+| `ferramentas/` | Local server, screenshot tool, CC0 test character generator, `make-1.1.js` (makes `1.1/`; needs esbuild in the workshop only) |
 | `.claude/skills/` | Skills any AI tool can read as plain Markdown: `threejs` (official Three.js guidance for AIs adapted to these rules), `motion-3d-por-referencia` and `referencia` (motion 3D from a reference video or image, by Felipe Borges / Fala IA; credit in `FONTE-SOLVERONE.md`) |
 | `README.md`, `COMO-USAR.md`, `FONTES.md`, `MUDANCAS.md` | Overview, how to use, sources and licences, release notes |
 
@@ -155,7 +156,13 @@ hold a key or secret; break `/1.0/` for the apps that already point to it.
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 — documents only: `docs/STATE.md` and `docs/HANDOFF.md` brought up to date; the sync between the
+- Last delivery: 31/Dec/2026 (cloud coding session, Brazino account, which took the Pixel front on this day) — **engine 1.1.0, the one that opens on 2021 TVs, built in
+  the branch `claude/practical-archimedes-3cxt8v`, not merged and not published** (spec `docs/specs/motor-1.1-tv-antiga.md`, CA-1 to CA-9; tests
+  `teste/old-tv.test.js`, committed red before the code). `1.1/` is `1.0/` converted for Chromium 79 with stand-ins for `WeakRef` and `FinalizationRegistry` at the
+  top of `libs/three.core.js`; `1.0/` did not change (`teste/1.0.sha256.json` guards it: **a change in `1.0/` must fail there**). To make it again:
+  `ESBUILD=<path to node_modules/esbuild> node ferramentas/make-1.1.js`. CA-5 runs only with a real Chromium 79 (`CHROMIUM79=<path>`): seen green in the session.
+  Not tried on a real TV. Next: the owner's "pode" to publish; then each game moves to `1.1/` in its own front.
+- Before: 24/Dez/2026 — documents only: `docs/STATE.md` and `docs/HANDOFF.md` brought up to date; the sync between the
   two accounts lives in `MarceloNeco/frentes` (line "Pixel", `passagens/pixel.md`), and the Ponte is an archive since
   20/Dez/2026 (common block here still v1.0.2; copy the newer one on the next delivery). Engine unchanged (1.0.0).
 - Before: 08/Dez/2026 — adopted `AGENTS.md` (common block v1.0.2), one-line `CLAUDE.md`, `docs/STATE.md` and

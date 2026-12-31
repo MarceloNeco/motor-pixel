@@ -46,3 +46,4 @@ Trocar os jogos para a `1.1/`; tirar a cópia do Slide; módulo novo; outra vers
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 31/12/2026 | 1.1.0 | Ficha e testes; a pasta ainda não existe | Recados da Descida 3D e da TV LG |
+| 31/12/2026 | 1.1.0 | Pasta `1.1/` gerada. Peso: `1.0/` 894 KB, `1.1/` 891 KB (as duas partes do Three.js: 754,2 KB antes, 754,6 KB depois; os módulos ficam menores porque os comentários ficam só na `1.0/`). Visto num Chromium 79 de verdade: a `1.0/` não abre; pela `1.1/` os 10 módulos carregam e a cena, o boneco e o brilho desenham | Os mesmos |
