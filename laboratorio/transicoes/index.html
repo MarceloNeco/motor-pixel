@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Movimentos do Pixel</title>
+<meta name="claude:search" content="Página de laboratório com dez movimentos de tela para aplicativos: menu, janela, aviso, troca de página, cartão que abre, lista e fase de jogo. Mostra cada um ao lado de como é hoje, com câmera lenta, menos movimento, um aplicativo de exemplo para mexer e um teste de fluidez no aparelho.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--sol:light-dark(#ffc83d,#3a2468);--tinta:light-dark(#231640,#f6f0ff);--chao:light-dark(#ffffff,#170f2b);--sup:light-dark(#ffffff,#241a40);--sup2:light-dark(#f3eefc,#33265a);--linha:light-dark(#ddd3f0,#4b3b78);--forte:light-dark(#5a2bd8,#b79bff);--noforte:light-dark(#ffffff,#1a1033);--fraca:light-dark(#5d5177,#c3b7df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--chao);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--forte);outline-offset:2px}
+.larg{max-width:1120px;margin:0 auto;padding:0 16px}
+header{background:var(--sol);padding:30px 0 92px}
+h1{font-size:clamp(33px,8.5vw,52px);line-height:1.04;font-weight:850;letter-spacing:-.025em;margin:0 0 10px;max-width:13ch}
+header p{margin:0;max-width:44ch;font-weight:550}
+h2{font-size:27px;line-height:1.12;font-weight:820;letter-spacing:-.015em;margin:0 0 6px}
+h3{font-size:18px;line-height:1.25;margin:0 0 2px;font-weight:780}
+.nota{color:var(--fraca);margin:0 0 16px;max-width:60ch}
+.ctl{position:sticky;top:0;z-index:50;margin-top:-64px;padding:8px 0}
+.ctl .cx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(35,22,64,.14)}
+.seg{display:flex;flex:1 1 210px;background:var(--sup2);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:10px;font-weight:750}
+.seg button[aria-pressed=true]{background:var(--forte);color:var(--noforte)}
+.op{flex:1 1 140px;min-height:44px;border:1.5px solid var(--linha);background:none;border-radius:12px;font-weight:650;font-size:15px;padding:0 10px}
+.op[aria-pressed=true]{background:var(--tinta);color:var(--chao);border-color:var(--tinta)}
+main{display:grid;gap:44px;padding-top:26px;padding-bottom:60px;grid-template-columns:minmax(0,1fr)}
+/* o aplicativo de exemplo */
+.fone{--b:#fbf8ff;--t:#2a2140;--l:#e6def5;--c:#0f8a6a;position:relative;width:100%;max-width:390px;height:620px;height:clamp(430px,calc(100svh - 168px),620px);margin:0 auto;border-radius:30px;overflow:hidden;background:var(--b);color:#2a2140;border:8px solid #231640;color-scheme:light}
+.fone *{-webkit-tap-highlight-color:transparent}
+.topo{position:absolute;z-index:3;left:0;right:0;top:0;height:56px;display:flex;align-items:center;background:#0f8a6a;color:#fff;padding:0 4px}
+.topo b{flex:1;font-size:18px}.ib{width:48px;height:48px;border:0;background:none;display:grid;place-items:center;border-radius:12px}
+.ib svg,.it svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.base{position:absolute;z-index:3;left:0;right:0;bottom:0;height:60px;display:flex;background:#fff;border-top:1px solid var(--l)}
+.base button{flex:1;border:0;background:none;font-weight:700;color:#6a5f80}.base button[aria-current]{color:#0f8a6a;box-shadow:inset 0 3px #0f8a6a}
+.palco{position:absolute;left:0;right:0;top:56px;bottom:60px;overflow:hidden}
+.tela{position:absolute;inset:0;overflow:auto;padding:14px;background:var(--b)}
+.cart{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:16px;margin-bottom:12px;color:#fff;min-height:88px}
+.cart b{display:block;font-size:20px;line-height:1.2}.c1{background:#e4572e}.c2{background:#2f5fd0}.c3{background:#8a3fb8}
+.dob{width:100%;min-height:48px;border:1px solid var(--l);background:#fff;border-radius:14px;text-align:left;padding:0 14px;font-weight:700}
+.dobra{background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px}.dobra p{margin:0 0 6px}
+.it{display:flex;align-items:center;min-height:54px;background:#fff;border:1px solid var(--l);border-radius:14px;padding-left:14px;margin-bottom:8px}
+.it span{flex:1;font-weight:650}.it button{width:48px;height:48px;border:0;background:none;color:#0f8a6a}
+.bt{min-height:50px;border:0;border-radius:14px;background:#0f8a6a;color:#fff;font-weight:780;padding:0 18px;width:100%}
+.det{position:absolute;z-index:2;inset:0;overflow:auto;color:#fff;padding:16px}.det .volta{min-height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.24);color:#fff;font-weight:700;padding:0 16px;margin-top:8px}
+.det b{display:block;font-size:20px;line-height:1.2}.det li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.3)}.det ul{list-style:none;padding:0;margin:14px 0}
+.fundo{position:absolute;z-index:8;inset:0;background:rgba(20,10,40,.55)}
+.gav{position:absolute;z-index:9;left:0;top:0;bottom:0;width:78%;background:#fff;padding:16px 12px}
+.gav b{display:block;font-size:20px;padding:6px 10px 12px}.gav button,.men button{display:block;width:100%;min-height:48px;text-align:left;border:0;background:none;border-radius:12px;padding:0 10px;font-weight:650}
+.men{position:absolute;z-index:9;right:8px;top:52px;width:210px;background:#fff;border-radius:16px;padding:6px;box-shadow:0 12px 30px rgba(20,10,40,.28)}
+.jan{position:absolute;z-index:9;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 16px 22px}
+.jan b{font-size:20px}.esc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.esc button{min-height:50px;border:1.5px solid var(--l);background:#fbf8ff;border-radius:14px;font-weight:700}
+.sol{background:none!important;color:#6a5f80!important}
+.avi{position:absolute;z-index:7;left:50%;bottom:74px;transform:translateX(-50%);width:max-content;max-width:92%;background:#2a2140;color:#fff;border-radius:14px;padding:4px 6px 4px 16px;font-weight:650;display:flex;align-items:center;gap:6px}
+.avi button{border:0;background:none;color:#ffc83d;font-weight:800;min-height:44px;padding:0 10px}
+.jogo{padding:0;overflow:hidden}.jogo svg.cena{position:absolute;inset:0;width:100%;height:100%}.jogo .bt{position:absolute;left:16px;right:16px;bottom:16px;width:auto;background:#5a2bd8;z-index:2}
+.fase{position:absolute;z-index:2;left:16px;top:14px;background:#fff;border-radius:99px;padding:6px 14px;font-weight:800}
+.prem{position:absolute;z-index:3;left:50%;top:42%;width:132px;height:132px;margin:-66px 0 0 -66px}
+/* lado a lado */
+.linha{border-top:1px solid var(--linha);padding:18px 0}.linha:last-child{border-bottom:1px solid var(--linha)}
+.cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.cab p{margin:0;color:var(--fraca);font-size:15px}
+.cab>div{flex:1}.ver{flex:none;width:max-content;min-height:44px;border:0;border-radius:12px;background:var(--forte);color:var(--noforte);font-weight:780;padding:0 18px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.par figure{margin:0}.par figcaption{font-size:14px;font-weight:700;margin-bottom:5px}.par figure:first-child figcaption{color:var(--fraca)}
+.mini{position:relative;height:184px;border-radius:16px;overflow:hidden;background:#efe8fb;color-scheme:light;color:#2a2140;border:1px solid var(--linha)}
+.mini i{display:block;position:absolute}.mini .l{left:12px;right:12px;height:30px;border-radius:9px;background:#fff}
+.mini .tb{left:0;right:0;top:0;height:26px;background:#0f8a6a}.mini .pt{width:14px;height:14px;border-radius:4px;background:#fff;top:6px}
+.mini .fx{inset:0;background:rgba(20,10,40,.5)}.mini .g{left:0;top:0;bottom:0;width:68%;background:#ffc83d}.mini .m{right:6px;top:24px;width:62%;height:96px;border-radius:12px;background:#ffc83d}
+.mini .j{left:0;right:0;bottom:0;height:60%;border-radius:18px 18px 0 0;background:#ffc83d}.mini .a{left:50%;bottom:14px;width:78%;height:32px;border-radius:10px;background:#ffc83d;transform:translateX(-50%)}
+.mini .p{inset:26px 0 0 0;background:#fff;font-size:44px;font-weight:850;font-style:normal;display:grid;place-items:center;color:#5a2bd8}.mini .p.y{background:#ffc83d}
+.mini .k{left:12px;top:92px;width:46%;height:56px;border-radius:14px;background:#ffc83d}.mini .kk{left:58%;right:12px;top:92px;height:56px;border-radius:14px;background:#fff}.mini .q{inset:0;background:#ffc83d}
+.mini .fl{position:absolute;left:12px;right:12px;top:38px}.mini .fl i{position:static;height:30px;border-radius:9px;background:#fff;margin-bottom:7px}.mini .fl .n{background:#ffc83d}
+.mini .s{left:50%;top:50%;width:84px;height:84px;margin:-42px}
+.med{background:var(--sup2);border-radius:22px;padding:20px 16px}.med .ver{width:100%;min-height:50px}.med ul{list-style:none;padding:0;margin:14px 0 0}.med li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--linha)}.med li b{white-space:nowrap}
+.fim{color:var(--fraca);font-size:14px;margin:0}
+@media(min-width:900px){main{grid-template-columns:390px minmax(0,1fr);column-gap:52px}.lado{position:sticky;top:84px;align-self:start}.lado h2,.lado .nota{display:none}.fone{height:clamp(430px,calc(100vh - 110px),620px)}header{padding:44px 0 104px}.med,.fim{grid-column:1/-1}}
+</style></head><body>
+<header><div class="larg"><h1>Seus apps com o mesmo movimento</h1><p>Dez movimentos do Motor Pixel, ao lado de como é hoje. Toque em Hoje e Proposta e mexa no aplicativo de exemplo.</p></div></header>
+<div class="ctl"><div class="larg"><div class="cx">
+<div class="seg" role="group" aria-label="Qual versão usar no exemplo"><button id="bHoje" aria-pressed="false">Hoje</button><button id="bProp" aria-pressed="true">Proposta</button></div>
+<button class="op" id="bLento" aria-pressed="false">Câmera lenta</button><button class="op" id="bRed" aria-pressed="false">Reduzir movimento</button></div></div></div>
+<main class="larg">
+<section class="lado"><h2>Mexa como se fosse um app seu</h2><p class="nota">Abra o ☰, os três pontinhos, um cartão, a lista de compras e o jogo. O aplicativo e os dados são inventados.</p>
+<div class="fone" id="fone">
+<div class="topo"><button class="ib" id="aGav" aria-label="Abrir o menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Casa em Dia</b><button class="ib" id="aMen" aria-label="Mais opções"><svg viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg></button></div>
+<div class="palco" id="palco">
+<div class="tela" data-t="0"><button class="cart c1" data-c="0"><b>Mercado</b>4 itens para comprar</button><button class="cart c2" data-c="1"><b>Contas da semana</b>2 para pagar</button><button class="cart c3" data-c="2"><b>Gatinha no veterinário</b>Quinta, às 15h</button>
+<button class="dob" id="aDob" aria-expanded="false">Ver o que vence este mês</button><div class="dobra" id="dobra" hidden><p>Dia 8: internet</p><p>Dia 12: luz</p><p>Dia 20: escola</p></div></div>
+<div class="tela" data-t="1" hidden><div id="lista"></div><button class="bt" id="aJan">Adicionar à lista</button></div>
+<div class="tela jogo" data-t="2" hidden><div id="cena"></div><span class="fase" id="fase">Fase 1</span><button class="bt" id="aFase">Próxima fase</button></div>
+<div class="det" id="det" hidden></div></div>
+<div class="base"><button data-ir="0" aria-current="page">Início</button><button data-ir="1">Compras</button><button data-ir="2">Jogo</button></div>
+<div class="fundo" id="fundo" hidden></div>
+<div class="gav" id="gav" hidden><b>Casa em Dia</b><button data-ir="0">Início</button><button data-ir="1">Lista de compras</button><button data-ir="2">Jogo da Bolota</button><button data-x>Fechar o menu</button></div>
+<div class="men" id="men" hidden><button data-m>Compartilhar</button><button data-m>Imprimir</button><button data-m>Ajuda</button></div>
+<div class="jan" id="jan" role="dialog" aria-label="O que falta em casa?" hidden><b>O que falta em casa?</b><div class="esc"><button>Banana</button><button>Café</button><button>Sabão</button><button>Arroz</button></div><button class="bt sol" data-x>Cancelar</button></div>
+</div></section>
+<section><h2>Os dez movimentos, lado a lado</h2><p class="nota">Toque em Ver: os dois se mexem juntos, abrindo e fechando. Repare principalmente no fechar.</p><div id="linhas"></div></section>
+<section class="med"><h2>Testar neste aparelho</h2><p class="nota">Roda os dez movimentos no aplicativo de exemplo e mede se algum engasga. Leva uns 15 segundos e não guarda nada.</p><button class="ver" id="aMed">Testar agora</button><ul id="res" aria-live="polite"></ul></section>
+<p class="fim">“Hoje” foi refeito a partir do código do OmniLifeONE, GuiaXpert, HyperNutry, RiseONE e dos jogos, sem copiar as telas. “Proposta” usa o próprio arquivo que entraria no motor.</p>
+</main>
+<script type="module">
+import * as T from './index.js';
+import { brilhos } from '../../1.0/modulos/efeitos/index.js';
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],dorme=ms=>new Promise(r=>setTimeout(r,ms));
+let lento=1,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* como os apps fazem hoje: abre com movimento, fecha seco */
+const an=(e,q,ms,c='cubic-bezier(.2,.8,.2,1)')=>red||!e?Promise.resolve(true):new Promise(r=>{const a=e.animate(q,{duration:ms*lento,easing:c});a.onfinish=()=>r(true);a.oncancel=()=>r(false)}),seco=()=>Promise.resolve(true);
+const H={abrirGaveta:(p,f)=>(an(f,[{opacity:0},{}],200,'ease'),an(p,[{transform:'translateX(-105%)'},{}],220)),fecharGaveta:seco,
+abrirMenu:m=>(m.style.transformOrigin='top right',an(m,[{opacity:0,transform:'scale(.94) translateY(-4px)'},{}],160)),fecharMenu:seco,
+abrirJanela:(p,f)=>(an(f,[{opacity:0},{}],150,'ease'),an(p,[{transform:'translateY(100%)'},{}],240)),fecharJanela:seco,
+mostrarAviso:e=>an(e,[{opacity:0},{}],200,'ease'),tirarAviso:seco,
+trocarPagina:(s,e)=>{if(s)s.hidden=true;return an(e,[{opacity:0,transform:'translateY(6px)'},{}],220)},
+abrirCartao:(c,p)=>an(p,[{opacity:0,transform:'translateY(6px)'},{}],220),fecharCartao:seco,
+abrirParte:e=>an(e,[{opacity:0,transform:'translateY(-4px)'},{}],180,'ease-out'),fecharParte:seco,entrarItem:seco,sairItem:seco,
+cobrirTela:async(f,o)=>{await f();return an(o.em,[{opacity:0,transform:'translateY(16px)'},{}],380,'cubic-bezier(.25,1.3,.5,1)')},
+premiar:e=>an(e,[{opacity:0,transform:'scale(.5) translateY(14px)'},{}],450,'cubic-bezier(.3,1.6,.5,1)')};
+let M=T;
+const estrela='<svg class="s" viewBox="0 0 100 100" style="position:absolute"><path d="M50 5 63 36 96 38 71 60 79 93 50 75 21 93 29 60 4 38 37 36Z" fill="#ffc83d" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="41" cy="50" r="4" fill="#231640"/><circle cx="59" cy="50" r="4" fill="#231640"/><path d="M42 60q8 8 16 0" fill="none" stroke="#231640" stroke-width="3.5" stroke-linecap="round"/></svg>';
+/* ---- lado a lado ---- */
+const abre=(...e)=>e.forEach(x=>x.hidden=false),some=(...e)=>e.forEach(x=>x.hidden=true),lis='<i class="l" style="top:38px"></i><i class="l" style="top:76px"></i><i class="l" style="top:114px"></i>',tb='<i class="tb"></i><i class="pt" style="left:8px"></i><i class="pt" style="right:8px"></i>';
+const X=[
+['Menu lateral, o ☰','Todos os apps. Hoje ele some de uma vez ao fechar; no RiseONE já sai deslizando.',tb+lis+'<i class="fx" hidden></i><i class="g" hidden></i>',async(V,q,p)=>{const f=q('.fx'),g=q('.g');abre(f,g);await V.abrirGaveta(g,f);await p();await V.fecharGaveta(g,f);some(f,g)}],
+['Menu de opções','Três pontinhos, filtros e escolhas. Cresce a partir do botão tocado.',tb+lis+'<i class="m" hidden></i>',async(V,q,p)=>{const m=q('.m');abre(m);await V.abrirMenu(m,$$('.pt',m.parentNode)[1]);await p();await V.fecharMenu(m);some(m)}],
+['Janela','Adicionar, editar, confirmar. No celular sobe de baixo; no computador aparece no meio.',tb+lis+'<i class="fx" hidden></i><i class="j" hidden></i>',async(V,q,p)=>{const f=q('.fx'),j=q('.j');abre(f,j);await V.abrirJanela(j,f,{folha:true});await p();await V.fecharJanela(j,f,{folha:true});some(f,j)}],
+['Aviso','“Salvo”, “Copiado”, “Desfazer”. Sobe um pouco e sai sem chamar atenção.',tb+lis+'<i class="a" hidden></i>',async(V,q,p)=>{const a=q('.a');abre(a);await V.mostrarAviso(a);await p();await V.tirarAviso(a);some(a)}],
+['Troca de página','Ir vem da direita e voltar vem da esquerda. Hoje ir e voltar são iguais.',tb+'<i class="p">1</i><i class="p y" hidden>2</i>',async(V,q,p)=>{const a=q('.p'),b=q('.y');abre(b);await V.trocarPagina(a,b,1);some(a);await p();abre(a);await V.trocarPagina(b,a,-1);some(b)}],
+['Cartão que abre','Resumos da tela inicial. A página nasce do cartão e volta para ele.',tb+'<i class="l" style="top:38px"></i><i class="k"></i><i class="kk"></i><i class="q" hidden></i>',async(V,q,p)=>{const k=q('.k'),d=q('.q');abre(d);await V.abrirCartao(k,d);await p();await V.fecharCartao(k,d);some(d)}],
+['Parte que abre e fecha','Grupos do ☰, “Saiba mais”, filtros. O resto da tela abre espaço.',tb+'<div class="fl"><i></i><i class="n" style="height:52px" hidden></i><i></i><i></i></div>',async(V,q,p)=>{const n=q('.n');abre(n);await V.abrirParte(n);await p();await V.fecharParte(n);some(n)}],
+['Item da lista','Compras, contas, tarefas. Dá para ver o que entrou e o que saiu.',tb+'<div class="fl"><i></i><i class="n" hidden></i><i></i><i></i></div>',async(V,q,p)=>{const n=q('.n');abre(n);await V.entrarItem(n);await p();await V.sairItem(n);some(n)}],
+['Troca de fase, só nos jogos','Uma bolha cobre a tela e a fase nova aparece atrás dela.',tb+'<i class="p">1</i>',async(V,q,p,s)=>{const a=q('.p');const t=n=>()=>{a.textContent=n;a.classList.toggle('y',n===2)};const o={em:V===H?a:s,cor:'#5a2bd8'};await V.cobrirTela(t(2),o);await p();await V.cobrirTela(t(1),o)}],
+['Prêmio, só nos jogos','Figurinha, estrela, medalha. É quase o de hoje na Cozinha; passa a ser igual em todos.',tb+estrela,async(V,q,p)=>{await V.premiar(q('.s'));await p()}]];
+$('#linhas').innerHTML=X.map((x,i)=>`<div class="linha"><div class="cab"><div><h3>${x[0]}</h3><p>${x[1]}</p></div><button class="ver" data-v="${i}" aria-label="Ver: ${x[0]}">Ver</button></div><div class="par"><figure><figcaption>Hoje</figcaption><div class="mini" aria-hidden="true">${x[2]}</div></figure><figure><figcaption>Proposta</figcaption><div class="mini" aria-hidden="true">${x[2]}</div></figure></div></div>`).join('');
+$('#linhas').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;b.disabled=true;const x=X[b.dataset.v],s=$$('.mini',b.closest('.linha'));
+ try{await Promise.all([H,T].map(async(V,i)=>{const q=c=>$(c,s[i]);await x[3](V,q,()=>dorme(700),s[i])}))}finally{b.disabled=false}};
+/* ---- o aplicativo de exemplo ---- */
+const palco=$('#palco'),telas=$$('.tela'),fundo=$('#fundo'),gav=$('#gav'),men=$('#men'),jan=$('#jan'),det=$('#det'),lista=$('#lista');
+let onde=0,cartao=null,aviso=null,relogio=0,fase=1;
+const fechaAviso=async()=>{clearTimeout(relogio);const a=aviso;if(!a)return;aviso=null;await M.tirarAviso(a);a.remove()};
+const avisa=(txt,desfaz)=>{clearTimeout(relogio);if(aviso)aviso.remove();const a=aviso=document.createElement('div');a.className='avi';a.setAttribute('role','status');a.textContent=txt;if(desfaz){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{desfaz();fechaAviso()};a.append(b)}else a.style.padding='12px 16px';$('#fone').append(a);M.mostrarAviso(a);relogio=setTimeout(fechaAviso,3200)};
+const ir=async n=>{if(n===onde&&det.hidden)return;det.hidden=true;const de=telas[onde],pa=telas[n],d=n>onde?1:-1;if(n===onde)return;onde=n;$$('.base button').forEach((b,i)=>i===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));telas.forEach(t=>t.hidden=t!==de&&t!==pa);pa.hidden=false;await M.trocarPagina(de,pa,d);if(onde!==telas.indexOf(de))de.hidden=true};
+const fecha=async(f,e)=>{if(await f(e,fundo,{folha:true})){e.hidden=true;fundo.hidden=true}};
+const abreG=()=>{fundo.hidden=gav.hidden=false;return M.abrirGaveta(gav,fundo)},fechaG=()=>fecha(M.fecharGaveta,gav),abreJ=()=>{fundo.hidden=jan.hidden=false;return M.abrirJanela(jan,fundo,{folha:true})},fechaJ=()=>fecha(M.fecharJanela,jan);
+const abreM=()=>{men.hidden=false;return M.abrirMenu(men,$('#aMen'))},fechaM=async()=>{if(!men.hidden&&await M.fecharMenu(men))men.hidden=true};
+$('#aGav').onclick=abreG;$('#aJan').onclick=abreJ;$('#aMen').onclick=()=>men.hidden?abreM():fechaM();
+fundo.onclick=()=>gav.hidden?fechaJ():fechaG();
+$('#fone').addEventListener('click',e=>{const t=e.target;if(!men.hidden&&!men.contains(t)&&!t.closest('#aMen'))fechaM();const b=t.closest('button');if(!b)return;if(b.dataset.ir!==undefined){if(!gav.hidden)fechaG();ir(+b.dataset.ir)}else if('m'in b.dataset){fechaM();avisa(b.textContent+': só um exemplo')}else if('x'in b.dataset)gav.hidden?fechaJ():fechaG()});
+const item=n=>{const d=document.createElement('div');d.className='it';d.innerHTML=`<span>${n}</span><button aria-label="Comprei ${n}"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>`;d.lastChild.onclick=async()=>{const seg=d.nextSibling;avisa(n+' comprado',()=>{d.isConnected||lista.insertBefore(d,seg&&seg.isConnected?seg:null);M.entrarItem(d)});if(await M.sairItem(d))d.remove()};return d};
+['Leite','Pão','Ração da gatinha','Detergente'].forEach(n=>lista.append(item(n)));
+const poe=n=>{const d=item(n);lista.prepend(d);avisa(n+' entrou na lista',async()=>{if(await M.sairItem(d))d.remove()});return M.entrarItem(d)};
+$('.esc').onclick=async e=>{const b=e.target.closest('button');if(!b)return;await fechaJ();poe(b.textContent)};
+const D=[['Leite','Pão','Ração da gatinha','Detergente'],['Internet, dia 8','Luz, dia 12'],['Levar a carteirinha','Jejum de 4 horas']];
+const abreC=c=>{cartao=c;const i=+c.dataset.c;det.className='det '+c.classList[1];det.innerHTML=c.innerHTML+'<ul>'+D[i].map(x=>`<li>${x}</li>`).join('')+'</ul><button class="volta">Voltar</button>';det.hidden=false;$('.volta',det).onclick=fechaC;return M.abrirCartao(c,det)};
+const fechaC=async()=>{if(await M.fecharCartao(cartao,det))det.hidden=true};
+$$('.cart').forEach(c=>c.onclick=()=>abreC(c));
+const dobra=$('#dobra'),aDob=$('#aDob');aDob.onclick=async()=>{const ab=aDob.getAttribute('aria-expanded')==='true';aDob.setAttribute('aria-expanded',!ab);if(ab){if(await M.fecharParte(dobra))dobra.hidden=true}else{dobra.hidden=false;M.abrirParte(dobra)}};
+const cena=n=>{const k=[['#8fdcf5','#6cc24a','#ffc83d'],['#2b1a66','#4b3bb0','#f4f0ff'],['#ffb37a','#d9783a','#ff5a5f']][(n-1)%3];return `<svg class="cena" viewBox="0 0 374 500" preserveAspectRatio="xMidYMid slice"><path fill="${k[0]}" d="M0 0h374v500H0z"/><circle cx="292" cy="96" r="42" fill="${k[2]}"/>${n%3===2?'<g fill="#fff"><circle cx="60" cy="120" r="3"/><circle cx="130" cy="70" r="4"/><circle cx="200" cy="150" r="3"/><circle cx="330" cy="200" r="3"/></g>':'<path d="M40 130q0-26 28-26 8-22 32-16 26-4 28 22 20 2 18 20z" fill="#fff" opacity=".9"/>'}<path fill="${k[1]}" d="M0 360q90-70 190-20t184-30v190H0z"/><ellipse cx="187" cy="372" rx="62" ry="10" opacity=".22"/><path d="M187 236c50 0 72 36 72 74s-30 58-72 58-72-20-72-58 22-74 72-74z" fill="#ff7bac"/><path d="M136 262l-8-40 34 20zM238 262l8-40-34 20z" fill="#ff7bac"/><circle cx="163" cy="296" r="13" fill="#fff"/><circle cx="211" cy="296" r="13" fill="#fff"/><circle cx="165" cy="298" r="6.5" fill="#231640"/><circle cx="209" cy="298" r="6.5" fill="#231640"/><path d="M170 324q17 17 34 0" fill="none" stroke="#231640" stroke-width="5" stroke-linecap="round"/><g fill="#ff4f8f" opacity=".55"><circle cx="142" cy="318" r="9"/><circle cx="232" cy="318" r="9"/></g></svg>`};
+const tela=()=>{$('#cena').innerHTML=cena(fase);$('#fase').textContent='Fase '+fase};tela();
+const passa=async()=>{const j=telas[2],b=$('#aFase');b.disabled=true;$$('.prem').forEach(x=>x.remove());const r=b.getBoundingClientRect(),q=j.getBoundingClientRect();
+ await M.cobrirTela(()=>{fase++;tela()},{em:j,x:r.left+r.width/2-q.left,y:r.top+r.height/2-q.top,cor:'#5a2bd8'});
+ const p=document.createElement('div');p.className='prem';p.innerHTML=estrela.replace('position:absolute','width:100%');j.append(p);const z=p.getBoundingClientRect();if(!red)brilhos(z.left+66,z.top+66,10);await M.premiar(p);b.disabled=false};
+$('#aFase').onclick=passa;
+/* ---- controles ---- */
+const liga=(b,v)=>b.setAttribute('aria-pressed',v),ajusta=()=>{T.configurar({reduzir:red,ritmo:lento});liga($('#bRed'),red);liga($('#bLento'),lento>1);liga($('#bHoje'),M===H);liga($('#bProp'),M===T)};
+$('#bHoje').onclick=()=>{M=H;ajusta()};$('#bProp').onclick=()=>{M=T;ajusta()};$('#bLento').onclick=()=>{lento=lento>1?1:4;ajusta()};$('#bRed').onclick=()=>{red=!red;ajusta()};ajusta();
+/* ---- teste no aparelho ---- */
+$('#aMed').onclick=async e=>{const b=e.target,ul=$('#res'),antes=[M,lento,red];b.disabled=true;b.textContent='Testando…';ul.innerHTML='';M=T;lento=1;red=false;ajusta();$('#fone').scrollIntoView({block:'center'});await dorme(700);
+ const mede=async(n,f)=>{let pior=0,ult=0,viva=true,q=0;const t=x=>{if(ult){pior=Math.max(pior,x-ult);q++}ult=x;if(viva)requestAnimationFrame(t)};requestAnimationFrame(t);const ini=performance.now();await f();viva=false;const ms=performance.now()-ini;const li=document.createElement('li');li.innerHTML=`<span>${n}</span><b>${pior<=34?'Liso':pior<=67?'Quase liso':'Engasgou'} · ${Math.round(pior)} ms</b>`;ul.append(li);await dorme(260);return[n,Math.round(pior),Math.round(1000*q/ms)]};
+ const r=[];try{det.hidden=true;men.hidden=gav.hidden=jan.hidden=fundo.hidden=true;await ir(0);
+ r.push(await mede('Abrir o menu lateral',abreG),await mede('Fechar o menu lateral',fechaG),await mede('Abrir opções',abreM),await mede('Fechar opções',fechaM));const c=$('.cart');r.push(await mede('Abrir o cartão',()=>abreC(c)),await mede('Fechar o cartão',fechaC));
+ dobra.hidden=false;r.push(await mede('Abrir uma parte',()=>M.abrirParte(dobra)),await mede('Fechar uma parte',async()=>{await M.fecharParte(dobra);dobra.hidden=true}));r.push(await mede('Trocar de página',()=>ir(1)),await mede('Abrir a janela',abreJ),await mede('Fechar a janela',fechaJ));
+ r.push(await mede('Item que entra, com aviso',()=>poe('Banana')),await mede('Item que sai',async()=>{const d=lista.firstChild;await M.sairItem(d);d.remove()}));await ir(2);r.push(await mede('Troca de fase e prêmio',passa));
+ const f=r.reduce((s,x)=>s+x[2],0)/r.length,p=document.createElement('li');p.innerHTML=`<span><b>Média</b></span><b>${Math.round(f)} quadros por segundo</b>`;ul.append(p)}
+ catch(x){const p=document.createElement('li');p.textContent='O teste parou: '+x.message;ul.append(p)}
+ [M,lento,red]=antes;ajusta();b.disabled=false;b.textContent='Testar de novo';ul.scrollIntoView({block:'nearest'})};
+}
+</script></body></html>
