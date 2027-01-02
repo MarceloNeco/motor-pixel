@@ -33,7 +33,7 @@ export function mover(el, frames, o = {}) {
   for (const k in hold) { held[k] = el.style[k] || ''; el.style[k] = hold[k]; }
   const a = el.animate(keys, { duration: ms, easing: o.curva || CURVAS.suave, fill: 'both' });
   return new Promise((answer) => {
-    const me = { base, done: false, stop() { end(false); clear(); } };
+    const me = { base, full: o.full, done: false, stop() { end(false); clear(); } };
     const clear = () => { a.cancel(); if (running.get(el) === me) running.delete(el); };
     const end = (ok) => {
       if (me.done) return;
@@ -82,10 +82,11 @@ const note = pair({ transform: 'translate(0px,16px)' });
 export function mostrarAviso(el) { return mover(el, note); }
 export function tirarAviso(el) { return mover(el, [note[1], { opacity: 0, transform: 'translate(0px,8px)' }], OUT); }
 
-/* 5. Page or tab: forward (1) comes from the right, back (-1) from the left, 0 only fades. "sai" may be null (one container). */
+/* 5. Page or tab: forward (1) comes from the right, back (-1) from the left, 0 only fades. "sai" may be null (one container).
+   The page that leaves is gone before the end, but both end together, so the app hides the old one in time. */
 const step = (d) => pair({ transform: `translateX(${24 * d}px)` }).map((f, i) => (i ? { opacity: 1, transform: 'translateX(0px)' } : f));
 export function trocarPagina(sai, entra, direcao = 1) {
-  const gone = sai ? mover(sai, back(step(-direcao)), OUT) : null;
+  const s = step(-direcao), gone = sai ? mover(sai, [s[1], Object.assign({ offset: 0.6 }, s[0]), s[0]], { saindo: true }) : null;
   return entra ? mover(entra, step(direcao)) : gone || Promise.resolve(true);
 }
 
@@ -101,18 +102,19 @@ export function fecharCartao(cartao, pagina) { return !cartao || weak() ? trocar
 
 /* 7 and 8. A part that opens and closes, and an item that comes into or leaves a list: the rest makes room. */
 function folded(el) {
-  const s = getComputedStyle(el), open = { opacity: 1 }, shut = { opacity: 0 };
+  const s = getComputedStyle(el), now = running.get(el), open = { opacity: 1 }, shut = { opacity: 0 };
+  if (now && !now.done && now.full) return now.full;   // in the middle of a movement: keep the real size
   if (parseFloat(s.height) > innerHeight * 1.5) return [shut, open];   // too tall: only fades, or a slow device stutters
   for (const k of ['height', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom']) { open[k] = s[k] || '0px'; shut[k] = '0px'; }
   return [shut, open];
 }
-const CLIP = { segurar: { overflow: 'hidden' } };
-export function abrirParte(el) { return mover(el, folded(el), CLIP); }
-export function fecharParte(el) { return mover(el, back(folded(el)), Object.assign({}, CLIP, OUT)); }
-export function entrarItem(el) { return mover(el, folded(el), CLIP); }
+const clip = (full, more) => Object.assign({ full, segurar: { overflow: 'hidden' } }, more);
+export function abrirParte(el) { const f = folded(el); return mover(el, f, clip(f)); }
+export function fecharParte(el) { const f = folded(el); return mover(el, back(f), clip(f, OUT)); }
+export function entrarItem(el) { return abrirParte(el); }
 export function sairItem(el) {
-  const [shut, open] = folded(el);
-  return mover(el, [open, Object.assign({}, open, { opacity: 0, offset: 0.4 }), shut], Object.assign({ saindo: true }, CLIP));
+  const f = folded(el);
+  return mover(el, [f[1], Object.assign({}, f[1], { opacity: 0, offset: 0.4 }), f[0]], clip(f, { saindo: true }));
 }
 
 /* 9. Games: a bubble covers the screen, aoCobrir() changes the phase behind it, and the bubble goes away. o: { x, y, cor, em } */
