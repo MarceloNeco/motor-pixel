@@ -1,6 +1,6 @@
 # Mudanças do Motor Pixel
 
-## 1.1.0 — 31/12/2026 (em ramo separado, ainda não publicada)
+## 1.1.0 — 31/12/2026 (publicada em 02/01/2027)
 
 - **O motor que abre nas TVs de 2021.** A pasta `1.1/` é a `1.0/` inteira, com os mesmos módulos e as mesmas funções, escrita do jeito que o navegador dessas TVs (Chromium 79) consegue ler. O Three.js continua o r187.
 - O que falta nesse navegador (`WeakRef` e `FinalizationRegistry`) ganhou um substituto dentro de `1.1/libs/three.core.js`, que só existe onde o navegador não tem o seu. Em navegador novo nada muda.

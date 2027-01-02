@@ -13,7 +13,7 @@ Atualizado em 24/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 - Quem usa: H-rraaa, Aqua, Mão na Massa e Vruuum! 2.0, no `kids`. Os quatro importam só o Three.js de `1.0/libs/`; nenhum usa os
   módulos do motor ainda.
 
-## Motor 1.1.0, para as TVs de 2021 (31/Dez/2026, ramo separado, não publicado)
+## Motor 1.1.0, para as TVs de 2021 (feito em 31/Dez/2026, publicado em 02/Jan/2027 com o "pode" do dono)
 
 - Pedido por três recados no `frentes` (Descida 3D e TV LG): o Three.js da `1.0/` não abre no Chromium 79 da TV LG de 2021.
 - A pasta `1.1/` é a `1.0/` convertida, com substitutos de `WeakRef` e `FinalizationRegistry`. Ficha: `docs/specs/motor-1.1-tv-antiga.md`.
