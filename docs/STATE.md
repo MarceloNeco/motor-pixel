@@ -13,6 +13,14 @@ Atualizado em 24/Dez/2026. Atualize este arquivo ao fim de cada etapa (regra de 
 - Quem usa: H-rraaa, Aqua, Mão na Massa e Vruuum! 2.0, no `kids`. Os quatro importam só o Three.js de `1.0/libs/`; nenhum usa os
   módulos do motor ainda.
 
+## Motor 1.1.0, para as TVs de 2021 (feito em 31/Dez/2026, publicado em 02/Jan/2027 com o "pode" do dono)
+
+- Pedido por três recados no `frentes` (Descida 3D e TV LG): o Three.js da `1.0/` não abre no Chromium 79 da TV LG de 2021.
+- A pasta `1.1/` é a `1.0/` convertida, com substitutos de `WeakRef` e `FinalizationRegistry`. Ficha: `docs/specs/motor-1.1-tv-antiga.md`.
+- Revisão independente feita (uma rodada): 4 achados, todos consertados com teste antes. A gaveta da `1.1/` se chama `motor-pixel@1.1-<versão>`, para não brigar com a da `1.0/`.
+- Está no ramo `claude/practical-archimedes-3cxt8v`. **Publicar (juntar na `main`) espera o "pode" do dono.** A `1.0/` não mudou.
+- Desde 31/Dez/2026 quem constrói o Pixel é a conta Brazino (`frentes`, `reservas/Pixel.md` e `passagens/pixel.md`).
+
 ## Próximos passos (ordem proposta ao dono em 08/Dez/2026)
 
 | # | O quê | Para quem | Custo | Observação |

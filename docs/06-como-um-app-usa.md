@@ -4,7 +4,7 @@
 2. **Preparar a arte** com partes nomeadas (docs/03 e docs/04). Guardar a lista de nomes no app.
 3. **Importar a versão presa:**
    ```js
-   import { Motor } from '/motor-pixel/1.0/motor.js';
+   import { Motor } from '/motor-pixel/1.0/motor.js';   // TV de 2021 (Chromium 79): '/motor-pixel/1.1/motor.js', quando publicada
    ```
 4. **Carregar na hora certa:** vetorial na abertura da tela; 3D só quando o usuário abre o detalhe.
    ```js

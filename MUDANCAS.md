@@ -1,5 +1,15 @@
 # Mudanças do Motor Pixel
 
+## 1.1.0 — 31/12/2026 (publicada em 02/01/2027)
+
+- **O motor que abre nas TVs de 2021.** A pasta `1.1/` é a `1.0/` inteira, com os mesmos módulos e as mesmas funções, escrita do jeito que o navegador dessas TVs (Chromium 79) consegue ler. O Three.js continua o r187.
+- O que falta nesse navegador (`WeakRef` e `FinalizationRegistry`) ganhou um substituto dentro de `1.1/libs/three.core.js`, que só existe onde o navegador não tem o seu. Em navegador novo nada muda.
+- `vetor.carregarSVG` também ganhou um substituto (`replaceChildren`, que esse navegador não tem).
+- **As duas versões convivem no aparelho:** a gaveta da `1.1/` se chama `motor-pixel@1.1-<versão>` (a da `1.0/` continua `motor-pixel-<versão>`), e uma não apaga a da outra. O `sw-motor.js` da `1.1/` cuida só dos endereços `/motor-pixel/1.1/`. Enquanto houver app em cada versão, o aparelho guarda as duas.
+- **Cuidado no navegador antigo:** peça ou imagem 3D jogada fora sem `dispose()` fica na memória até a cena acabar. Com `dispose()`, sai na hora.
+- A `1.0/` não mudou em nada e continua no ar (um teste compara arquivo por arquivo). Cada app troca para a `1.1/` quando quiser.
+- A `1.1/` é feita por `ferramentas/make-1.1.js`; ninguém edita à mão. Ficha: `docs/specs/motor-1.1-tv-antiga.md`. Testes: `teste/old-tv.test.js`.
+
 ## 1.0.0 — 19/11/2026
 
 - Primeira versão publicada em `solverone.com.br/motor-pixel/1.0/`, a partir do pacote "Motor-Grafico" (pesquisa de 16/11/2026), com o nome novo **Motor Pixel**.
