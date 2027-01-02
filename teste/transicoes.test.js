@@ -73,6 +73,11 @@ test('CA-9: the phase changes once, only when the screen is covered, and the cov
 test('CA-10: the menu grows from the side of its button', async () => {
   const m = await load(), menu = new El({ left: 200, top: 60, width: 150, height: 200 }); await m.abrirMenu(menu, new El({ left: 310, top: 10, width: 40, height: 40 })); assert.strictEqual(menu.style.transformOrigin, '130px 0px');
 });
+test('CA-12: reopening a part that was still closing goes back to its full size, and the page that leaves does not blink', async () => {
+  const m = await load(), a = new El({ left: 0, top: 0, width: 300, height: 200 }); autoFinish = false; m.fecharParte(a); a.css.height = '60px'; autoFinish = true; await m.abrirParte(a);
+  assert.strictEqual(log[1].keys[0].height, '60px'); assert.strictEqual(log[1].keys[log[1].keys.length - 1].height, '200px');
+  log = []; await m.trocarPagina(new El(), new El(), 1); assert.strictEqual(log[0].timing.duration, log[1].timing.duration, 'both pages end together, so the app hides the old one in time');
+});
 test('CA-11: light, no network, no app name, nothing newer than Chromium 79', () => {
   assert.ok(fs.existsSync(FILE), 'the module does not exist yet'); const t = fs.readFileSync(FILE, 'utf8'); assert.ok(t.length <= 10240, (t.length / 1024).toFixed(1) + ' KB');
   for (const re of [/https?:/, /fetch\(/, /bolinho|riseone|omnilife|purpurina|guiaxpert/i, /\?\.(?!\d)/, /\?\?/, /replaceAll|commitStyles|\.finished\b|getAnimations|startViewTransition|linear\(/]) assert.doesNotMatch(t, re);
